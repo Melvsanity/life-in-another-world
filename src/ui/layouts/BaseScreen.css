@@ -1,0 +1,32 @@
+.base-screen {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; overflow: hidden;
+  background-color: var(--color-bg-app);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(var(--token-orange-rgb), 0.08) 0%, transparent 70%),
+    linear-gradient(rgba(var(--token-orange-rgb), 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--token-orange-rgb), 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  color: var(--color-text-body);
+  font-family: var(--font-mono);
+}
+.base-screen-header {
+  flex-shrink: 0; z-index: 10;
+  box-sizing: border-box;
+  min-height: calc(var(--shell-header-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 20px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--color-bg-header);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border-faint);
+  box-shadow: 0 1px 0 rgba(var(--token-orange-rgb), 0.4), 0 4px 20px rgba(0, 0, 0, 0.8);
+}
+/* One shared scroll container; panels must not set their own overflow. */
+.base-screen-content {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: clip;
+  scrollbar-width: none;
+}
+.base-screen-content::-webkit-scrollbar { display: none; }
+.base-screen-footer { flex-shrink: 0; z-index: 10; }

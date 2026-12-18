@@ -1,0 +1,252 @@
+/* src/ui/screens/TitleScreen.css */
+.title-screen {
+  width: 100%;
+  min-height: 100dvh;
+  height: 100%;
+  background: var(--color-bg-app);
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bg-grid {
+  position: absolute;
+  inset: 0;
+  animation: title-fade-in 0.8s ease both;
+  background-image:
+    linear-gradient(rgba(var(--token-orange-rgb), 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--token-orange-rgb), 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* Soft glow behind the title block */
+.title-screen::before {
+  content: '';
+  position: absolute;
+  /* Centers it perfectly inside .title-screen without needing negative transforms */
+  inset: 0;
+  margin: auto; 
+  width: min(500px, 80vw);
+  height: min(500px, 80vw);
+  background: radial-gradient(circle, rgba(var(--token-orange-rgb), 0.12) 0%, transparent 70%);
+  pointer-events: none;
+  animation: title-fade-in 0.8s ease both;
+}
+
+/* ── Frame: thin border, corner brackets, version on the bottom line ── */
+.title-frame {
+  position: absolute;
+  z-index: 1;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  border: 1px solid var(--color-border-mid);
+  pointer-events: none;
+  animation: title-fade-in 0.8s ease 0.2s both;
+}
+.title-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-accent);
+}
+.title-corner--tl { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+.title-corner--tr { top: -4px; right: -4px; border-left: 0; border-bottom: 0; }
+.title-corner--bl { bottom: -4px; left: -4px; border-right: 0; border-top: 0; }
+.title-corner--br { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+
+.title-frame-label {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  padding: 0 10px;
+  background: var(--color-bg-app);
+  font-family: var(--font-mono);
+  font-size: var(--text-10);
+  letter-spacing: 2px;
+  white-space: nowrap;
+  color: var(--color-text-dim);
+}
+
+/* ── Title block (upper part of the screen) ── */
+.title-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(max(92px, 20dvh) + env(safe-area-inset-top, 0px));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  pointer-events: none;
+  animation: title-fade-in 0.8s ease 0.3s both;
+}
+
+.title-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  letter-spacing: 4px;
+  color: var(--color-accent);
+  margin-bottom: 16px;
+  opacity: 0.7;
+}
+
+.title-main {
+  font-size: clamp(48px, 14vw, 72px);
+  font-weight: 800;
+  line-height: 0.95;
+  margin: 0;
+  letter-spacing: -2px;
+}
+.title-life { color: var(--color-text-primary); }
+.title-after { color: var(--color-text-secondary); }
+.title-midnight {
+  color: var(--color-accent);
+  display: block;
+  font-style: italic;
+}
+
+.title-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  margin: 24px auto;
+}
+
+.title-tagline {
+  font-size: var(--text-14);
+  color: var(--color-text-muted);
+  margin: 0;
+  font-style: italic;
+  letter-spacing: 0.5px;
+}
+
+/* ── Bottom: tap prompt ── */
+.title-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+  animation: title-fade-in 0.8s ease 0.6s both;
+}
+.title-welcome {
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  color: var(--color-text-dim);
+  letter-spacing: 0.5px;
+  margin: 18px 0 0;
+}
+.title-welcome span {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.title-prompt {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  letter-spacing: 5px;
+  color: var(--color-accent);
+}
+.title-prompt.is-blink { animation: title-blink 1.6s ease-in-out infinite; }
+@keyframes title-blink { 50% { opacity: 0.25; } }
+
+/* ── Tap anywhere to enter (sits under the icons) ── */
+.title-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.title-tap:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -6px; }
+
+/* ── Settings / About icons, top-right inside the frame ── */
+.title-icons {
+  position: absolute;
+  z-index: 3;
+  top: calc(28px + env(safe-area-inset-top, 0px));
+  right: calc(28px + env(safe-area-inset-right, 0px));
+  display: flex;
+  gap: 8px;
+  animation: title-fade-in 0.8s ease 0.7s both;
+}
+.title-icon-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-20);
+  color: var(--color-text-soft);
+  background: rgba(var(--token-black-rgb), 0.7);
+  border: 1px solid var(--color-border-strong);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.title-icon-btn:hover,
+.title-icon-btn:active { color: var(--color-accent); border-color: var(--color-accent); }
+.title-icon-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* Animation Keyframes */
+@keyframes title-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Static fallback when animations are disabled */
+.title-screen.is-static *,
+.title-screen.is-static::before {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Short phones (e.g. iPhone SE) */
+@media (max-height: 640px) {
+  .title-content { top: calc(84px + env(safe-area-inset-top, 0px)); }
+  .title-main { font-size: 44px; }
+  .title-divider { margin: 16px auto; }
+  .title-bottom { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-prompt.is-blink,
+  .title-bg-grid,
+  .title-screen::before,
+  .title-frame,
+  .title-content,
+  .title-bottom,
+  .title-icons {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ── About screen content (rendered inside ScreenShell) ── */
+.about-content {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.about-text {
+  font-size: var(--text-13);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+.about-version {
+  font-size: var(--text-10);
+  color: var(--color-text-dim);
+  letter-spacing: 1px;
+}

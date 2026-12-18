@@ -1,0 +1,150 @@
+/* src/ui/screens/AboutScreen.css
+   Full-screen About page + Terms reader. Semantic tokens only (plus the
+   sanctioned rgb triplets). Self-contained: it doesn't use ScreenShell. */
+
+.about-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--color-text-body);
+  background-color: var(--color-bg-app);
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(var(--token-orange-rgb), 0.08) 0%, transparent 70%),
+    linear-gradient(rgba(var(--token-orange-rgb), 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--token-orange-rgb), 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+.about-screen:focus { outline: none; } /* tabIndex=-1: keeps Escape working after a click on blank space */
+
+.about-page {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  flex: 1;
+  min-height: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top bar (page and reader share it) ── */
+.about-top {
+  flex-shrink: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: calc(var(--shell-header-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 12px 0 6px;
+  background: var(--color-bg-header);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border-faint);
+  box-shadow: 0 1px 0 rgba(var(--token-orange-rgb), 0.4), 0 4px 20px rgba(var(--token-black-rgb), 0.8);
+}
+.about-back {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--text-20);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.about-back:hover { background: var(--glow-xs); }
+.about-top-title { margin: 0; font-family: var(--font-mono); font-size: var(--text-13); font-weight: 800; letter-spacing: 3px; color: var(--color-accent); }
+
+/* ── Scrolling body ── */
+.about-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.about-body::-webkit-scrollbar { display: none; }
+
+/* ── Hero ── */
+.about-hero { padding: 26px 24px 20px; text-align: center; background: linear-gradient(180deg, rgba(var(--token-orange-rgb), 0.12), transparent); }
+.about-eyebrow { font-family: var(--font-mono); font-size: var(--text-11); letter-spacing: 4px; color: var(--color-accent); opacity: 0.7; }
+.about-name { margin: 10px 0 0; font-size: var(--text-40); font-weight: 800; line-height: 0.98; letter-spacing: -1px; color: var(--color-text-primary); }
+.about-name em { display: block; font-style: italic; color: var(--color-accent); }
+.about-tagline { margin: 12px 0 0; font-size: var(--text-14); font-style: italic; color: var(--color-text-muted); }
+.about-version {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-4);
+}
+
+/* ── Sections ── */
+.about-sec { margin: 18px 16px 6px; font-family: var(--font-mono); font-size: var(--text-10); font-weight: 400; letter-spacing: 2px; color: var(--color-text-dim); }
+.about-card { margin: 0 16px; padding: 14px; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-faint); border-radius: var(--radius-12); }
+.about-card p { margin: 0; font-size: var(--text-14); line-height: 1.65; color: var(--color-text-body); }
+
+.about-list { margin: 0 16px; overflow: hidden; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-faint); border-radius: var(--radius-12); }
+.about-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+.about-row + .about-row { border-top: 1px solid var(--color-border-card); }
+.about-row--btn { cursor: pointer; transition: background 0.15s ease; }
+.about-row--btn:hover { background: rgba(var(--token-orange-rgb), 0.06); }
+.about-row-l { flex: 1; min-width: 0; font-size: var(--text-14); }
+.about-row-l small { display: block; margin-bottom: 2px; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 1px; color: var(--color-accent); }
+.about-row-v { font-family: var(--font-mono); font-size: var(--text-12); font-weight: 700; text-align: right; color: var(--color-text-primary); }
+.about-chev { font-size: var(--text-18); color: var(--color-text-dim); }
+
+.about-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 16px; }
+.about-chip { padding: 6px 10px; font-family: var(--font-mono); font-size: var(--text-11); color: var(--color-text-secondary); background: var(--color-bg-card-soft); border: 1px solid var(--color-border-card); border-radius: var(--radius-6); }
+.about-foot { margin: 22px 16px 0; text-align: center; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 1px; text-transform: uppercase; color: var(--color-text-dim); }
+
+/* ── Terms reader (slides in over the page) ── */
+.about-reader { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--color-bg-app); }
+.about-reader-body {
+  position: relative; /* offsetTop for jump-to-section is measured from here */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 8px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+.about-reader-body::-webkit-scrollbar { display: none; }
+.about-reader-h { margin: 22px 0 6px; font-family: var(--font-mono); font-size: var(--text-11); font-weight: 800; letter-spacing: 1.5px; color: var(--color-accent); }
+.about-reader-body > div:first-child .about-reader-h { margin-top: 12px; }
+.about-reader-p { margin: 0; font-size: var(--text-14); line-height: 1.7; color: var(--color-text-secondary); }
+
+.about-back:focus-visible,
+.about-row--btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-back, .about-row--btn { transition: none; }
+}

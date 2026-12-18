@@ -1,0 +1,171 @@
+/* src/ui/components/SettingsPanelBody.css
+   Card-style rows (10px radius), pill switch, rounded controls. Tokens only. */
+
+.sp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font-mono);
+  max-width: 600px;
+  padding: 20px 16px 24px;
+  margin: 0 auto;
+}
+
+.sp-group { display: flex; flex-direction: column; gap: 10px; }
+
+.sp-group-title {
+  margin: 0;
+  padding-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-10);
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  border-bottom: 1px solid var(--color-border-faint);
+}
+.sp-group-title--danger {
+  color: var(--color-danger);
+  border-bottom-color: var(--color-danger-border-strong);
+}
+
+/* ── Rows ── */
+.sp-row,
+.sp-danger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--color-bg-card-soft);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-10);
+  transition: border-color 0.2s ease;
+}
+.sp-row:hover:not(.sp-row--disabled) { border-color: var(--color-accent); }
+.sp-row--disabled { opacity: 0.45; border-color: var(--color-border-locked); }
+
+.sp-danger-row { border-color: var(--color-danger-border); }
+.sp-danger-row:hover { border-color: var(--color-danger); }
+
+/* About row (a button styled like a row) */
+.sp-row--link { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.sp-chev { flex-shrink: 0; font-size: var(--text-16); color: var(--color-text-dim); }
+.sp-row--link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.sp-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sp-row-label { font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-bright); }
+.sp-row-hint { font-size: var(--text-10); line-height: 1.4; color: var(--color-text-muted); }
+
+/* ── Switch (pill) ── */
+.sp-switch { flex-shrink: 0; position: relative; display: inline-block; width: 40px; height: 22px; }
+.sp-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sp-switch-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(var(--token-white-rgb), 0.05);
+  border: 1px solid rgba(var(--token-white-rgb), 0.15);
+  border-radius: 999px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.sp-switch-track::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--color-text-dim);
+  border-radius: var(--radius-full);
+  transition: transform 0.2s, background 0.2s;
+}
+.sp-switch input:checked + .sp-switch-track { background: rgba(var(--token-orange-rgb), 0.15); border-color: var(--color-accent); }
+.sp-switch input:checked + .sp-switch-track::before {
+  transform: translateX(18px);
+  background: var(--color-accent);
+  box-shadow: 0 0 6px var(--glow-xl);
+}
+.sp-switch input:focus-visible + .sp-switch-track { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.sp-switch input:disabled + .sp-switch-track { opacity: 0.4; }
+.sp-switch input:disabled { cursor: not-allowed; }
+
+.sp-soon-badge {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  font-size: var(--text-9);
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--color-text-dim);
+  background: rgba(var(--token-white-rgb), 0.03);
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-4);
+}
+
+/* ── Text speed ── */
+.sp-speed-group { flex-shrink: 0; display: flex; gap: 5px; }
+.sp-speed-btn {
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-9);
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: var(--color-bg-app);
+  border: 1px solid rgba(var(--token-white-rgb), 0.1);
+  border-radius: var(--radius-6);
+  color: var(--color-text-mid);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sp-speed-btn:hover:not(.active) { border-color: var(--color-accent); color: var(--color-accent); }
+.sp-speed-btn.active { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-on); }
+
+/* ── Text size stepper ── */
+.sp-stepper { flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+.sp-stepper-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  font-weight: 800;
+  background: var(--color-bg-app);
+  border: 1px solid rgba(var(--token-white-rgb), 0.12);
+  border-radius: var(--radius-6);
+  color: var(--color-text-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sp-stepper-btn:hover:not(:disabled) { border-color: var(--color-accent); color: var(--color-accent); }
+.sp-stepper-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.sp-stepper-value { min-width: 24px; text-align: center; font-size: var(--text-12); font-weight: 800; color: var(--color-text-bright); }
+
+/* ── Danger button ── */
+.sp-danger-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-10);
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-6);
+  color: var(--color-danger);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.sp-danger-btn:hover:not(:disabled) { background: var(--color-danger-bg); }
+.sp-danger-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--color-danger-border-disabled);
+  color: var(--color-danger-text-disabled);
+}
+
+.sp-speed-btn:focus-visible,
+.sp-stepper-btn:focus-visible,
+.sp-danger-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }

@@ -1,0 +1,41 @@
+/* Imported LAST in main.jsx. Tokens + small overrides/additions on top of the existing stylesheets. */
+:root {
+  --text-28: 28px; --text-32: 32px; --radius-8: 8px;
+  --color-gold: #f5c518;
+  --color-gem: #5ad1ff;
+  --color-type-random: #c4c4d0; --color-type-tale: #5a9bff; --color-type-arc: #aa66ff;
+}
+
+/* App shell */
+.app-root { height: 100dvh; }
+html, body { overscroll-behavior: none; }
+button { touch-action: manipulation; }
+
+/* TopHUD */
+.hud-gold { color: var(--color-gold); }
+.hud-soul--warn { color: var(--color-danger); animation: soul-warn 1s ease-in-out infinite; }
+@keyframes soul-warn { 50% { opacity: 0.45; } }
+
+/* EventCard: outcome tags, costs, disabled choices */
+.outcome-tags { display: flex; gap: 6px; margin: 6px 0 8px; }
+.exp-tag { font-family: var(--font-mono); font-size: var(--text-10); font-weight: 700; letter-spacing: 1px; padding: 2px 7px; color: var(--color-accent); border: 1px solid var(--color-border-strong); border-radius: var(--radius-3); }
+.choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.choice-btn:disabled:hover { background: rgba(var(--token-black-rgb), 0.6); border-color: var(--color-border-soft); }
+.choice-label { flex: 1; }
+.choice-cost { display: inline-flex; gap: 6px; flex-shrink: 0; align-self: center; font-family: var(--font-mono); font-size: var(--text-11); font-weight: 700; }
+.choice-cost i { margin-right: 2px; }
+.cost-gold { color: var(--color-gold); }
+.cost-soul { color: var(--color-soul-light); }
+
+/* Title: two-line name */
+.title-main { font-size: clamp(30px, 9.5vw, 48px); letter-spacing: -1px; line-height: 1.05; }
+.title-line-1 { display: block; color: var(--color-text-primary); }
+.title-line-2 { display: block; color: var(--color-accent); font-style: italic; font-size: 0.78em; }
+
+/* Anthology: summary banner + owned tag */
+.anth-summary { display: flex; align-items: center; justify-content: space-between; padding: 14px; flex-shrink: 0; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-mid); border-radius: var(--radius-12); }
+.anth-summary-title { margin: 0; font-size: var(--text-16); font-weight: 600; color: var(--color-text-primary); }
+.anth-summary-sub { margin: 2px 0 0; font-family: var(--font-mono); font-size: var(--text-11); color: var(--color-accent); }
+.anth-summary-icon { font-size: var(--text-26); color: var(--color-accent); }
+.anth-owned-tag { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; min-height: 28px; font-family: var(--font-mono); font-size: var(--text-10); font-weight: 700; letter-spacing: 1px; color: var(--color-success-alt); border: 1px solid var(--color-border-neutral); border-radius: var(--radius-4); }
+.anth-chip i { color: var(--color-gem); }

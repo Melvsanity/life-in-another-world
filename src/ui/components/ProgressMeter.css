@@ -1,0 +1,76 @@
+/* Single continuous bar for the whole run — replaces the old per-checkpoint
+   pip meter. No label row above the bar. */
+
+.progress-meter {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--color-border-soft);
+  flex-shrink: 0;
+}
+
+.pm-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pm-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8a00 0%, #ffa500 55%, #ffc266 100%);
+  box-shadow: 0 0 6px rgba(255, 165, 0, 0.55), 0 0 2px rgba(255, 165, 0, 0.8);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft bright cap at the leading edge of the fill. */
+.pm-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.5;
+  filter: blur(2.5px);
+}
+
+/* Major beat (intro / midpoint / end) — diamond, larger, floats slightly
+   proud of the track so it reads as a distinct landmark. */
+.pm-beat {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: #0e0e13;
+  border: 1.5px solid rgba(255, 165, 0, 0.5);
+  transform: translate(-50%, -50%) rotate(45deg);
+  z-index: 3;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.pm-beat.is-passed {
+  background: #ffa500;
+  border-color: #ffc266;
+  box-shadow: 0 0 8px rgba(255, 165, 0, 0.7);
+}
+.pm-beat.is-current {
+  background: #0e0e13;
+  border-color: #ffa500;
+  box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.15), 0 0 8px rgba(255, 165, 0, 0.5);
+  animation: pm-beat-pulse 1.6s ease-in-out infinite;
+}
+@keyframes pm-beat-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.15), 0 0 8px rgba(255, 165, 0, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(255, 165, 0, 0.05), 0 0 12px rgba(255, 165, 0, 0.7); }
+}
+
+.pm-track.is-finishing .pm-fill {
+  animation: pm-pulse 1.6s ease-in-out infinite;
+}
+@keyframes pm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}

@@ -1,0 +1,132 @@
+/* src/screens/style/theme.css
+   Semantic tokens. Component CSS should reference ONLY these (--color-*,
+   --glow-*, --font-mono/--font-sans), never tokens.css's --token-*
+   primitives directly (except the three rgb triplets, for rgba() alpha
+   composition). Import order: tokens.css, then this file, then component
+   CSS — see main.jsx.
+*/
+
+:root {
+  /* ── Surfaces ── */
+  --color-bg-app:       var(--token-black-900);
+  --color-bg-content:   var(--token-black-950);
+  --color-bg-panel:     var(--token-black-850);
+  --color-bg-inset:     var(--token-black-800);
+  --color-bg-media:     var(--token-black-750);
+  --color-bg-card:      rgba(var(--token-card-rgb), 0.85);
+  --color-bg-card-soft: rgba(var(--token-card-rgb), 0.75);
+  --color-bg-overlay:   rgba(var(--token-black-rgb), 0.9);
+  --color-bg-scrim:     rgba(var(--token-scrim-rgb), 0.9);
+  --color-bg-header:    rgba(var(--token-black-rgb), 0.7);
+  --color-bg-footer:    rgba(var(--token-black-rgb), 0.85);
+
+  /* ── Toast / Developer Notifications ── */
+  --color-toast-bg:     var(--token-amber-950);
+  --color-toast-border: var(--token-amber-500);
+  --color-toast-text:   var(--token-amber-300);
+  --shadow-toast:       var(--token-shadow-toast);
+
+  /* ── Borders ── */
+  --color-border-faint:       rgba(var(--token-orange-rgb), 0.15);
+  --color-border-soft:        rgba(var(--token-orange-rgb), 0.2);
+  --color-border-mid:         rgba(var(--token-orange-rgb), 0.25);
+  --color-border-strong:      rgba(var(--token-orange-rgb), 0.3);
+  --color-border-solid:       var(--token-orange-500);
+  --color-border-neutral:     var(--token-black-550);
+  --color-border-locked:      var(--token-black-600);
+  --color-border-subtle:      var(--token-black-625);
+  --color-border-modal:       var(--token-black-680);
+  --color-bg-disabled:        var(--token-black-600);
+  --color-border-card:        var(--token-black-650);
+
+  /* ── Glow / shadow (accent, alpha steps) ── */
+  --glow-xs: rgba(var(--token-orange-rgb), 0.1);
+  --glow-sm: rgba(var(--token-orange-rgb), 0.15);
+  --glow-md: rgba(var(--token-orange-rgb), 0.3);
+  --glow-lg: rgba(var(--token-orange-rgb), 0.4);
+  --glow-xl: rgba(var(--token-orange-rgb), 0.6);
+
+  /* ── Text ── */
+  --color-text-primary:      var(--token-gray-100);
+  --color-text-body:         var(--token-gray-200);
+  --color-text-secondary:    var(--token-gray-350);
+  --color-text-secondary-alt: var(--token-gray-300);
+  --color-text-muted:        var(--token-gray-500);
+  --color-text-soft:         var(--token-gray-425);
+  --color-text-mid:          var(--token-gray-525);
+  --color-text-cool:         var(--token-gray-620);
+  --color-text-dim:          var(--token-gray-650);
+  --color-text-faint:        var(--token-gray-750);
+  --color-text-faint-alt:    var(--token-gray-400);
+  --color-text-disabled:     var(--token-gray-800);
+  --color-text-badge-muted:  var(--token-gray-600);
+  --color-text-locked-alt:   var(--token-gray-700);
+  --color-text-negative:     var(--token-red-negative);
+  --color-text-bright:       var(--token-gray-150);
+
+  /* ── Accent ── */
+  --color-accent:        var(--token-orange-500);
+  --color-accent-hover:  var(--token-orange-400);
+  --color-accent-border: var(--token-orange-300);
+  --color-accent-on:     var(--token-black-900);
+
+  /* ── Semantic status ── */
+  --color-success:      var(--token-green-500);
+  --color-success-alt:  var(--token-green-400);
+  --color-error:        var(--token-red-400);
+  --color-error-bg:     rgba(var(--token-red-base), 0.15);
+  --color-error-border: rgba(var(--token-red-base), 0.4);
+
+  /* ── Danger & Game Over Themes ── */
+  --color-danger:                 var(--token-red-bright);
+  --color-danger-bg:              rgba(var(--token-red-bright-rgb), 0.15);
+  --color-danger-border:          rgba(var(--token-red-bright-rgb), 0.3);
+  --color-danger-border-strong:   rgba(var(--token-red-bright-rgb), 0.2);
+  --color-danger-on:              var(--token-black-900);
+  --color-danger-border-disabled: var(--token-red-dark);
+  --color-danger-text-disabled:   var(--token-red-muted);
+  --color-danger-hover:           var(--token-red-bright-hover);
+
+  --color-danger-panel-bg:        var(--token-black-850);
+  --color-danger-panel-border:    var(--token-red-dark-border);
+  --color-danger-subtle-border:   var(--token-red-subtle-border);
+  --color-danger-badge-border:    var(--token-red-badge-border);
+  --color-danger-header-border:   var(--token-red-header-border);
+  --color-danger-title:           var(--token-red-title);
+  --color-danger-glow:            rgba(var(--token-red-bright-rgb), 0.12);
+  --color-danger-subtle-bg:       rgba(var(--token-red-bright-rgb), 0.08);
+  --color-danger-score-bg:        rgba(var(--token-red-bright-rgb), 0.04);
+
+  /* ── HUD bar gradient stops ── */
+  --color-bar-fill-start: var(--token-orange-700);
+  --color-bar-fill-end:   var(--token-orange-500);
+  --color-warn-start:     var(--token-orange-warn);
+  --color-warn-end:       var(--token-orange-warn-light);
+  --color-danger-bar-start: var(--token-red-danger-deep);
+  --color-danger-bar-end:   var(--token-red-danger-bright);
+  --color-danger-bar-glow:  rgba(var(--token-red-danger-bright-rgb), 0.4);
+
+  --color-soul:       var(--token-purple-500);
+  --color-soul-light: var(--token-purple-400);
+  --color-success-bright: var(--token-green-bright);
+
+  /* ── Tier ── */
+  --color-tier-gold:   var(--token-gold);
+  --color-tier-silver: var(--token-silver);
+  --color-tier-bronze: var(--token-bronze);
+
+  /* ── Typography ── */
+  --font-mono: var(--token-font-mono);
+  --font-sans: var(--token-font-sans);
+}
+
+/* ── Light mode — scaffolded, not filled in yet ── */
+[data-theme='light'] {
+  /* --token-black-rgb: 245, 245, 240;
+  --token-card-rgb:   255, 255, 255;
+
+  --color-bg-app:       #f5f5f0;
+  --color-bg-content:   #ffffff;
+  --color-text-primary: #0a0a0f;
+  --color-text-muted:   #555555; */
+}

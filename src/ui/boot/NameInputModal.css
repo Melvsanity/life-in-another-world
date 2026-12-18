@@ -1,0 +1,76 @@
+.nim-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg-scrim);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 50;
+}
+
+.nim-modal {
+  width: 100%;
+  max-width: 320px;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-modal);
+  border-radius: var(--radius-12);
+  padding: 24px 20px;
+  box-shadow: 0 0 40px var(--glow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nim-eyebrow {
+  font-size: var(--text-9);
+  letter-spacing: 2px;
+  color: var(--color-accent);
+  font-weight: 800;
+}
+
+.nim-title {
+  font-size: var(--text-16);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.nim-sub {
+  font-size: var(--text-11);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+.nim-input {
+  background: var(--color-bg-inset);
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-6);
+  padding: 10px 12px;
+  color: var(--color-text-primary);
+  font-size: var(--text-14);
+  outline: none;
+}
+.nim-input:focus {
+  border-color: var(--color-accent);
+}
+
+.nim-confirm {
+  margin-top: 4px;
+  padding: 11px 0;
+  border: none;
+  border-radius: var(--radius-6);
+  background: var(--color-accent);
+  color: var(--color-accent-on);
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: var(--text-11);
+  cursor: pointer;
+}
+
+.nim-hint {
+  font-size: var(--text-9);
+  color: var(--color-text-dim);
+  text-align: center;
+}

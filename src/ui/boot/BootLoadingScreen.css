@@ -1,0 +1,113 @@
+/* src/ui/boot/BootLoadingScreen.css
+   Palette is scoped to the loading screen (--ls-*) so it doesn't depend on tokens.css. */
+
+.ls-root {
+  --ls-black: #05040a;
+  --ls-gold: #bfa264;
+  --ls-gold-dim: #7c6636;
+
+  /* Optional: add IM Fell English to index.html for the intended tagline look.
+     Without it this falls back to Georgia / serif and everything still works. */
+  --ls-font-record: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #130b1e 0%, #09060f 55%, var(--ls-black) 100%);
+  opacity: 1;
+  transition: opacity var(--ls-leave, 800ms) ease;
+}
+.ls-root.is-leaving { opacity: 0; }
+
+.ls-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 24px 22px;
+  overflow-y: auto;
+}
+.ls-stack {
+  width: 100%;
+  max-width: 330px;
+  margin: auto;
+}
+
+@keyframes ls-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ls-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── Stage 2: poster (PNG) ────────────────────────────────── */
+.ls-poster-wrap {
+  filter: drop-shadow(0 0 22px rgba(95, 50, 160, 0.38));
+  opacity: 0;
+  animation: ls-in 1.2s ease forwards;
+}
+.ls-poster-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ── Stage 3: loading bar ─────────────────────────────────── */
+.ls-load {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  animation: ls-in 0.8s ease forwards;
+  animation-delay: var(--ls-bar-delay, 1800ms);
+}
+.ls-bar {
+  position: relative;
+  height: 14px;
+  padding: 2px;
+  background: #0b0810;
+  border: 2px solid var(--ls-gold-dim);
+  outline: 1px solid rgba(191, 162, 100, 0.25);
+  outline-offset: 2px;
+}
+.ls-bar-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #d9b86e, #a98840);
+  transform-origin: left center; /* scaleX is set inline from JS (randomized fill) */
+}
+/* segment gaps: 24 chunks, matches LOAD.segments */
+.ls-bar::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(100% - 2px), #0b0810 0) 0 0 / calc(100% / 24) 100%;
+}
+
+.ls-load-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ls-load-text,
+.ls-load-pct {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-11, 11px);
+  letter-spacing: 2px;
+  color: var(--ls-gold);
+}
+.ls-load-pct {
+  min-width: 4ch; /* "100%" fits without shifting the row */
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── OS "reduce motion": show everything, no motion ── */
+.ls-root.is-static .ls-poster-wrap,
+.ls-root.is-static .ls-load { opacity: 1; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-poster-wrap, .ls-load { opacity: 1; animation: none; }
+}

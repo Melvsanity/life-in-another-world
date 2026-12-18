@@ -1,0 +1,68 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-mono);
+  background: var(--color-bg-app);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font-family: inherit;
+}
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--token-orange-rgb), 0.3);
+  border-radius: 4px;
+}
+
+.app-root {
+  height: 100vh;
+  height: 100dvh; /* mobile browsers: excludes the URL bar */
+  width: 100%;
+  background: #050505;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Phone-frame presentation on desktop; fills viewport on mobile */
+.app-root > * {
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  max-height: 900px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+
+[data-animations='off'] :not(.ls-root, .ls-root *, .ld-root, .ld-root *),
+[data-animations='off'] :not(.ls-root, .ls-root *, .ld-root, .ld-root *)::before,
+[data-animations='off'] :not(.ls-root, .ls-root *, .ld-root, .ld-root *)::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (min-width: 640px) {
+  .app-root > * {
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    height: 90vh;
+  }
+}

@@ -1,0 +1,40 @@
+/* src/ui/boot/TaglineScreen.css */
+.tg-root {
+  --tg-black: #05040a;
+  --tg-gold: #bfa264;
+  --tg-font-record: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+
+  width: 100%;
+  height: 100%;
+  display: flex;
+  padding: 24px 22px;
+  background: radial-gradient(ellipse at 50% 40%, #130b1e 0%, #09060f 55%, var(--tg-black) 100%);
+  cursor: pointer;
+}
+
+@keyframes tg-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tg-out { from { opacity: 1; } to { opacity: 0; } }
+
+.tg-tagline {
+  margin: auto;
+  max-width: 280px;
+  text-align: center;
+  font-family: var(--tg-font-record);
+  font-style: italic;
+  font-size: clamp(18px, 5.4vw, 22px);
+  line-height: 1.65;
+  letter-spacing: 0.04em;
+  color: var(--tg-gold);
+  text-shadow: 0 0 22px rgba(191, 162, 100, 0.28);
+  text-wrap: balance;
+  opacity: 0;
+  animation:
+    tg-in var(--tg-in, 2400ms) ease-in-out forwards,
+    tg-out var(--tg-out, 1600ms) ease-in-out var(--tg-out-delay, 4000ms) forwards;
+}
+
+.tg-root.is-static .tg-tagline { opacity: 1; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-tagline { opacity: 1; animation: none; }
+}

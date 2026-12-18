@@ -1,0 +1,176 @@
+/* src/ui/boot/Boot.css */
+
+.boot-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.boot-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.disc-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  padding: 32px 28px;
+  overflow-y: auto;
+}
+.disc-content {
+  width: 100%;
+  max-width: 320px;
+  margin: auto;
+  text-align: center;
+}
+
+/* Staggered fade-in */
+.disc-fade {
+  opacity: 0;
+  animation: disc-in 0.8s ease forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes disc-in { to { opacity: 1; } }
+.disc-root.is-static .disc-fade { opacity: 1; animation: none; }
+
+/* ── 18+ Stamp Badge Styling ── */
+.disc-badge { 
+  display: flex; 
+  justify-content: center; 
+  margin: 0 0 22px; 
+  color: var(--color-danger); 
+}
+
+.disc-badge--stamp { 
+  flex-direction: column; 
+  align-items: center; 
+  width: fit-content; 
+  margin: 6px auto 24px; 
+  padding: 5px 14px 4px; 
+  border: 2px solid var(--color-danger); 
+  outline: 1px solid var(--color-danger); 
+  outline-offset: 3px; 
+  transform: rotate(-5deg); 
+}
+.disc-stamp-num { 
+  font-family: var(--font-mono); 
+  font-size: 32px; 
+  font-weight: 700; 
+  line-height: 1; 
+}
+.disc-stamp-sub { 
+  margin-top: 3px; 
+  font-family: var(--font-mono); 
+  font-size: var(--text-9); 
+  letter-spacing: 4px; 
+}
+
+/* ── Text Elements ── */
+.disc-eyebrow {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-10);
+  letter-spacing: 3px;
+  color: var(--color-text-muted);
+}
+.disc-title {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-16);
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.disc-text {
+  margin: 0 0 10px;
+  font-family: var(--font-sans);
+  font-size: var(--text-14);
+  line-height: 1.65;
+  color: var(--color-text-body);
+  text-wrap: balance;
+}
+.disc-text.is-muted { 
+  margin-bottom: 22px; 
+  font-size: var(--text-12); 
+  color: var(--color-text-muted); 
+}
+
+/* ── Terms + Hold to Confirm Button ── */
+.disc-confirm { 
+  padding-top: 14px; 
+  border-top: 1px solid var(--color-border-soft); 
+}
+.disc-terms { 
+  margin: 0 0 10px; 
+  font-family: var(--font-sans); 
+  font-size: var(--text-11); 
+  line-height: 1.6; 
+  color: var(--color-text-muted); 
+}
+.disc-link {
+  padding: 0;
+  font: inherit;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.disc-hint { 
+  margin: 0 0 10px; 
+  font-family: var(--font-sans); 
+  font-size: var(--text-12); 
+  color: var(--color-text-secondary); 
+}
+
+.disc-hold {
+  position: relative;
+  width: 100%;
+  min-height: 50px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-6);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.disc-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--token-orange-rgb), 0.28);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.disc-hold-label { 
+  position: relative; 
+}
+.disc-hold.is-done .disc-hold-fill { 
+  transform: scaleX(1); 
+}
+.disc-hold:focus-visible { 
+  outline: 2px solid var(--color-accent-border); 
+  outline-offset: 2px; 
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-fade { opacity: 1; animation: none; }
+}

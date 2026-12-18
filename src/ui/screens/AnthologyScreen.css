@@ -1,0 +1,412 @@
+/* src/ui/screens/AnthologyScreen.css
+   Semantic tokens only (plus the sanctioned rgb triplets).
+   Titles use --font-sans (narrative); labels, counts and states use --font-mono. */
+
+.anthology-screen {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  padding: 12px;
+  gap: 10px;
+  overflow-y: auto;
+  overflow-x: clip;
+}
+
+.anthology-screen { scrollbar-width: none; }
+.anthology-screen::-webkit-scrollbar { display: none; }
+
+.anth-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* ── Hero ── */
+.anth-hero {
+  position: relative;
+  flex-shrink: 0;
+  height: 180px;
+  border-radius: var(--radius-12);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+.anth-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(var(--token-black-rgb), 0.1) 20%, rgba(var(--token-black-rgb), 0.85) 100%);
+}
+
+/* Top-right: lock only, and only while the background is locked. */
+.anth-hero-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: rgba(var(--token-black-rgb), 0.6);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-accent);
+  font-size: var(--text-16);
+}
+
+/* 44px tap target; the visible disc is the pseudo-element. */
+.anth-hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-primary);
+  font-size: var(--text-16);
+  cursor: pointer;
+}
+.anth-hero-arrow::before {
+  content: '';
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: rgba(var(--token-black-rgb), 0.45);
+  transition: background 0.15s ease;
+}
+.anth-hero-arrow:hover::before { background: rgba(var(--token-black-rgb), 0.7); }
+.anth-hero-arrow i { position: relative; }
+.anth-hero-arrow.left { left: 0; }
+.anth-hero-arrow.right { right: 0; }
+
+.anth-hero-text { position: absolute; left: 14px; right: 14px; bottom: 22px; }
+.anth-hero-title {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anth-hero-sub {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  letter-spacing: 0.5px;
+  color: var(--color-accent);
+}
+
+/* Dots: bottom-center. 24px buttons for tap size; the visible dot is the pseudo-element. */
+.anth-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  display: flex;
+}
+.anth-dot {
+  position: relative;
+  width: 16px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.anth-dot::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-faint);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.anth-dot.active::after { background: var(--color-accent); transform: scale(1.3); }
+
+/* ── Tabs ── */
+.anth-tabs {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 2px;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-10);
+}
+.anth-tab {
+  flex: 1;
+  min-height: 32px;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-12);
+  color: var(--color-text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-6);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.anth-tab[aria-selected='true'] {
+  color: var(--color-accent);
+  background: var(--glow-sm);
+  border-color: var(--color-border-strong);
+}
+
+/* ── Panel ── */
+.anth-panel { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Progress strip ── */
+.anth-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  letter-spacing: 1px;
+}
+.anth-prog-label { color: var(--color-text-muted); }
+.anth-prog-count { color: var(--color-accent); font-weight: 700; }
+.anth-prog-bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(var(--token-white-rgb), 0.07); overflow: hidden; }
+.anth-prog-bar i { display: block; height: 100%; border-radius: 3px; background: var(--color-accent); transition: width 0.3s ease; }
+
+/* ── Unlock card (locked background) — centered in the space under the hero ── */
+.anth-panel--locked { flex: 1; align-items: center; justify-content: center; padding-bottom: 24px; }
+.anth-unlock {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  background: var(--color-bg-card-soft);
+  border: 1px solid var(--color-border-mid);
+  border-radius: var(--radius-12);
+}
+.anth-unlock-lock {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  font-size: var(--text-24);
+  color: var(--color-accent);
+  background: var(--glow-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+.anth-unlock-title { margin: 0; font-size: var(--text-16); font-weight: 600; color: var(--color-text-primary); }
+.anth-unlock-sub { margin: 0; font-size: var(--text-12); line-height: 1.5; color: var(--color-text-muted); }
+.anth-unlock-btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-13);
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--color-accent-on);
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-10);
+  box-shadow: 0 0 15px var(--glow-md);
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.anth-unlock-btn:hover:not(:disabled) { background: var(--color-accent-hover); box-shadow: 0 0 22px var(--glow-lg); }
+.anth-unlock-btn:disabled {
+  color: var(--color-text-disabled);
+  background: var(--color-bg-disabled);
+  border-color: var(--color-border-locked);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.anth-unlock-hint { margin: 0; font-family: var(--font-mono); font-size: var(--text-11); letter-spacing: 0.5px; color: var(--color-text-muted); }
+
+/* ── Lists ── */
+.anth-list { display: flex; flex-direction: column; gap: 8px; }
+.anth-empty-note { margin: 0; padding: 24px 16px; text-align: center; font-size: var(--text-13); color: var(--color-text-muted); }
+
+.anth-tale-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  min-height: 48px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-10);
+}
+.anth-tale-row.locked { border-color: var(--color-border-locked); }
+
+.anth-tale-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-18);
+  background: var(--color-bg-media);
+  border-radius: var(--radius-6);
+}
+.anth-tale-row.locked .anth-tale-icon { color: var(--color-text-faint); }
+
+.anth-tale-text { flex: 1; min-width: 0; }
+.anth-tale-title {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.3;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anth-tale-row.locked .anth-tale-title { color: var(--color-text-secondary); }
+.anth-tale-status {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-10);
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+}
+
+/* ── Arc card ── */
+.anth-arc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-10);
+}
+.anth-arc.owned { border-color: var(--color-border-mid); }
+.anth-arc.locked { border-color: var(--color-border-locked); }
+
+.anth-arc-head { display: flex; align-items: center; gap: 12px; }
+.anth-arc-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-18);
+  background: var(--color-bg-media);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+.anth-arc.locked .anth-arc-avatar { color: var(--color-text-faint); border-color: var(--color-border-locked); }
+.anth-arc-title {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.3;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anth-arc.locked .anth-arc-title { color: var(--color-text-secondary); }
+
+.anth-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.anth-chapter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  color: var(--color-text-secondary);
+}
+.anth-chapter.dim { color: var(--color-text-faint); }
+.anth-chapter-n { color: var(--color-text-muted); }
+.anth-chapter-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anth-chapter-tag { margin-left: auto; flex-shrink: 0; font-size: var(--text-10); letter-spacing: 0.5px; color: var(--color-text-muted); }
+
+/* ── Toggle switch ── 44px tap target; track and knob are pseudo-elements. */
+.anth-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.anth-switch::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  width: 40px;
+  height: 24px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: 12px;
+  background: var(--color-bg-disabled);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.anth-switch::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.anth-switch.on::before { background: var(--color-accent); border-color: var(--color-accent); }
+.anth-switch.on::after { background: var(--color-accent-on); transform: translateX(18px); }
+
+/* ── Price chip ── */
+.anth-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  font-weight: 700;
+  color: var(--color-accent);
+  background: var(--glow-sm);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-6);
+  cursor: pointer;
+}
+.anth-chip i { font-size: var(--text-13); }
+.anth-chip.no { color: var(--color-text-dim); background: var(--color-bg-disabled); border-color: var(--color-border-locked); }
+.anth-chip:disabled { color: var(--color-text-disabled); background: var(--color-bg-disabled); border-color: var(--color-border-locked); cursor: not-allowed; }
+
+.anth-hero-arrow:focus-visible,
+.anth-dot:focus-visible,
+.anth-tab:focus-visible,
+.anth-switch:focus-visible,
+.anth-unlock-btn:focus-visible,
+.anth-chip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anth-prog-bar i, .anth-tab, .anth-switch::before, .anth-switch::after, .anth-dot::after, .anth-hero-arrow::before, .anth-unlock-btn { transition: none; }
+}

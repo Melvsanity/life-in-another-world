@@ -1,0 +1,266 @@
+/* Ported from main_screen_mockup.html's .narration-area */
+
+.narration-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #222 transparent;
+}
+
+.event-loading {
+  align-items: center;
+  justify-content: center;
+}
+.event-loading-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  animation: event-pulse 1s ease-in-out infinite;
+}
+@keyframes event-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ── Event title ── */
+.event-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: center;
+  line-height: 1.4;
+  color: var(--dc, var(--color-accent));
+}
+.event-title-text { min-width: 0; }
+.event-title-bracket { flex-shrink: 0; opacity: 0.6; }
+
+/* ── Segment ── */
+.event-segment {
+  margin-bottom: 10px;
+}
+
+.segment-image {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.segment-image-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-10);
+  border: 1px solid var(--color-border-soft);
+}
+
+/* Landscape: fill the card width, height follows the real ratio. */
+.segment-image.is-landscape .segment-image-img {
+  width: 100%;
+}
+
+/* Portrait: natural ratio, centered, capped so a tall CG can't push the
+   choices off-screen. Width shrinks proportionally, nothing is cropped. */
+.segment-image.is-portrait .segment-image-img {
+  width: auto;
+  max-height: min(65vh, 560px);
+}
+
+.segment-text {
+  margin: 0 0 8px;
+  font-family: var(--font-sans);
+  font-size: var(--event-font-size, var(--text-13));
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+.segment-text-space {
+  margin: 0 0 8px;
+  height: 8px;
+}
+/* TODO: component CSS should use semantic tokens move to tokens.css */
+.segment-text .dialogue {
+  color: #f2d27a;
+}
+
+.reward-summary {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border-soft);
+}
+.reward-summary-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-9);
+  letter-spacing: 2px;
+  color: var(--color-border-neutral);
+  margin-bottom: 8px;
+}
+
+/* ── Roll outcome card ── */
+.outcome-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 12px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: var(--radius-3);
+  font-family: var(--font-mono);
+}
+/* TODO: component CSS should use semantic tokens move to tokens.css */
+.outcome-card.success {
+  border-color: #1a4a2a;
+  background: rgba(40, 120, 60, 0.08);
+}
+.outcome-card.failure {
+  border-color: #4a1a1a;
+  background: rgba(120, 40, 40, 0.08);
+}
+.outcome-card.crit.success {
+  border-color: var(--color-accent);
+  background: rgba(var(--token-orange-rgb), 0.06);
+}
+.outcome-card.crit.failure {
+  border-color: #ff3333;
+  background: rgba(255, 50, 50, 0.06);
+}
+.outcome-roll-num {
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--color-accent);
+}
+.outcome-divider {
+  color: var(--color-border-neutral);
+  font-size: var(--text-13);
+}
+.outcome-label {
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.outcome-success {
+  color: var(--color-success-alt);
+}
+.outcome-failure {
+  color: var(--color-danger);
+}
+
+/* ── Deltas (temporary stand-in for the real reward-summary aggregation) ── */
+.reward-summary-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.reward-pill {
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-2);
+  border: 1px solid;
+}
+/* TODO: component CSS should use semantic tokens move to tokens.css */
+.reward-pill.positive {
+  background: rgba(40, 160, 80, 0.12);
+  border-color: #1a4a2a;
+  color: var(--color-success-alt);
+}
+.reward-pill.negative {
+  background: rgba(160, 40, 40, 0.12);
+  border-color: #4a1a1a;
+  color: var(--color-danger);
+}
+
+/* ── Page counter ── */
+.page-counter {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-10);
+  letter-spacing: 2px;
+  color: var(--color-border-neutral);
+  margin: 15px 0 15px;
+}
+
+/* ── Choices ── */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(10, 10, 15, 0.6);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-6);
+  padding: 11px 13px;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.choice-btn:hover {
+  background: rgba(var(--token-orange-rgb), 0.06);
+  border-color: rgba(var(--token-orange-rgb), 0.5);
+}
+.choice-arrow {
+  color: var(--color-accent);
+  font-size: var(--text-15);
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.choice-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-13);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.choice-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.choice-body .choice-label { flex: none; }
+.choice-check { font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 1px; color: var(--color-text-muted); }
+.choice-check.is-high { color: var(--color-success-alt); }
+.choice-check.is-mid  { color: var(--color-accent); }
+.choice-check.is-low  { color: var(--color-danger); }
+
+/* ── Continue button ── */
+.continue-preview {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-border-soft);
+}
+.continue-btn-wrap {
+  display: flex;
+  justify-content: center;
+}
+.continue-btn {
+  background: transparent;
+  border: 1px solid rgba(var(--token-orange-rgb), 0.35);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  letter-spacing: 3px;
+  padding: 10px 22px;
+  border-radius: var(--radius-6);
+  cursor: pointer;
+}
+.continue-btn:hover {
+  border-color: var(--color-accent);
+  background: rgba(var(--token-orange-rgb), 0.1);
+}
+
+.tw-hidden { visibility: hidden; }
