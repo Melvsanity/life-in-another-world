@@ -47,7 +47,6 @@ export const useGameStore = create(
         if (Object.hasOwn(DIFFICULTY_CHECK_MODIFIERS, n)) set({ difficulty: n });
       },
       leaderboard: [], seen_random_events: [], seen_tales: [], seen_endings: [],
-      cg_collection: { unlocked: [], seen_this_run: [] },
 
       // Preferences
       animations_enabled: true, setAnimationsEnabled: (v) => set({ animations_enabled: v }),
@@ -56,19 +55,12 @@ export const useGameStore = create(
 
       // Anthology: only PURCHASES are stored. Owned = owned_by_default || purchased.
       gems: 300,
-      purchased_tales: [], purchased_arcs: [],
+      purchased_tales: [],
       buyTale: (id) => {
         const { gems, purchased_tales } = get();
         const t = STORY.tales.find((x) => x.id === id);
         if (!t || t.owned_by_default || purchased_tales.includes(id) || t.price == null || gems < t.price) return false;
         set({ gems: gems - t.price, purchased_tales: [...purchased_tales, id] });
-        return true;
-      },
-      buyArc: (id) => {
-        const { gems, purchased_arcs } = get();
-        const a = STORY.arcs.find((x) => x.id === id);
-        if (!a || a.owned_by_default || purchased_arcs.includes(id) || a.price == null || gems < a.price) return false;
-        set({ gems: gems - a.price, purchased_arcs: [...purchased_arcs, id] });
         return true;
       },
 

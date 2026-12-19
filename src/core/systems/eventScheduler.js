@@ -1,15 +1,12 @@
 // src/core/systems/eventScheduler.js
 // Order of decisions (first match wins):
-//   1. Checkpoint                     (the Endpoint also waits for a flagged-but-unstarted arc)
-//   2. Active arc                     its next chapter once the gap has passed, else a random filler (never a tale)
-//   3. Arc start                      deterministic: owned arc whose opener flag is set and whose gap has passed
-//   4. Opener lane                    owned arcs' opener tales: a chance that ramps to 100% by the end of their window
-//   5. Discovery lane                 undiscovered locations: a chance that ramps up (capped) while their window is open
-//   6. Forced-tale floor              after maxConsecutiveRandom random events in a row
-//   7. Share roll over buckets        'tale' + one bucket per random category, shares by phase (pc.phaseShares)
-//   8. Scope pick inside the bucket   location events vs generic ones (pc.locationShare), then uniform
-//   9. Fallback                       relax random-event cooldowns, then poolEmptyEvent
-// Pure. Arc side-effects (arcLosers, arcGateMetPatches) are returned for gameEngine to apply.
+//   1. Checkpoint                     intro / checkpoints / Endpoint, on their rolled pages
+//   2. Discovery lane                 undiscovered locations: a chance that ramps up (capped) while their window is open
+//   3. Forced-tale floor              after maxConsecutiveRandom random events in a row
+//   4. Share roll over buckets        'tale' + one bucket per random category, shares by phase (pc.phaseShares)
+//   5. Scope pick inside the bucket   location events vs generic ones (pc.locationShare), then uniform
+//   6. Fallback                       relax random-event cooldowns, then poolEmptyEvent
+// Pure. Returns { event }.
 import { resolveFlagGate, resolveSoulGate, resolvePageGate } from './gates/conditionGates';
 import { isExcluded } from './helpers/eventHelpers';
 import { phaseWeights, progressOf } from './helpers/progressHelpers';
@@ -23,57 +20,25 @@ const categoryOf = (e) => (EVENT_CATEGORIES.has(e.category) ? e.category : EVENT
 // ── Checkpoints ──────────────────────────────────────────────────────────────────────────────────────
 // First unresolved phase whose (rolled) page has been reached. Because the roll is always inside the phase's
 // page_range, it can never fire later than the end of its range. Several checkpoints may share a page
-// (pageAdvancer holds the page number between them). The final checkpoint (Endpoint) waits while an arc is
-// active, or while an owned arc has its opener flag but has not started yet, but never past
-// total_pages + spilloverMax.
-export function checkCheckpoint(state, pc) {
-  const c = state.active_campaign;
+// (pageAdvancer holds the page number between them).
+export function checkCheckpoint(state) {
   const phases = state.run_phases; // [intro, ...checkpoints, endpoint] with this run's rolled pages
   const done = new Set(state.event_history.map((h) => h.id));
   const next = phases.find((cp) => !done.has(cp.id));
   if (!next || next.page > state.current_page) return null;
-  const isLast = next === phases[phases.length - 1];
-  if (isLast && (state.active_arc || hasPendingArcStart(state)) && state.current_page <= c.total_pages + pc.spilloverMax) return null;
   return next;
 }
 
-// An owned arc that is committed (its opener flag is set) but whose first chapter has not started.
-function hasPendingArcStart(state) {
-  return state.active_campaign.arcs.some((arc) => {
-    if (!isOwned(arc, state.purchased_arcs)) return false;
-    const as = state.arc_states[arc.id] ?? {};
-    if (as.completed || as.abandoned || (as.current_chapter ?? 0) > 0) return false;
-    if (!arc.gate?.flags?.length) return false; // no flag gate = not committed by an opener
-    return resolveFlagGate(arc.gate.flags, state.world_flags) && !isExcluded(arc.exclude, state.world_flags, state.soul_essence);
-  });
-}
-
 // ── Eligibility ──────────────────────────────────────────────────────────────────────────────────────
-const arcOwned = (state, arcId) => {
-  const arc = state.active_campaign.arcs.find((a) => a.id === arcId);
-  return !!arc && isOwned(arc, state.purchased_arcs);
-};
-
 function evaluateGate(gate, state) {
   if (!gate) return true;
   const statsOk = !gate.stats || Object.entries(gate.stats).every(([s, min]) => (state.stats[s] ?? 0) >= min);
   return statsOk && resolveFlagGate(gate.flags, state.world_flags) && resolveSoulGate(gate.soul, state.soul_essence) && resolvePageGate(gate.page, state.current_page);
 }
 
-// Tales for the normal roll. Arc openers (arc_id) are NOT here: the opener lane plays them.
+// Tales for the normal roll.
 export function getEligibleTales(state) {
   return state.active_campaign.tales.filter((t) => {
-    if (t.arc_id) return false;
-    if (!isOwned(t, state.purchased_tales)) return false;
-    if (state.current_event?.id === t.id) return false;
-    return evaluateGate(t.gate, state) && !isExcluded(t.exclude, state.world_flags, state.soul_essence);
-  });
-}
-
-// Opener tales of owned arcs that can play now (the opener lane rolls over these).
-export function getEligibleOpeners(state) {
-  return state.active_campaign.tales.filter((t) => {
-    if (!t.arc_id || !arcOwned(state, t.arc_id)) return false;
     if (!isOwned(t, state.purchased_tales)) return false;
     if (state.current_event?.id === t.id) return false;
     return evaluateGate(t.gate, state) && !isExcluded(t.exclude, state.world_flags, state.soul_essence);
@@ -189,28 +154,7 @@ export function pickDiscoveryLane(state, pc, rng = Math.random) {
   return rollLane(due, (e) => discoveryChance(e, state.current_page, lane), rng);
 }
 
-// Arc opener: chance starts at lane.base when the opener's window opens (gate.page.min, else 2) and ramps linearly
-// to 1 at the end of the window (gate.page.max, else total_pages): a guaranteed deadline.
-export function openerChance(t, page, total, lane) {
-  const base = lane.base ?? 0;
-  const start = t.gate?.page?.min ?? 2;
-  const end = t.gate?.page?.max ?? total;
-  if (page >= end) return 1;
-  const span = Math.max(1, end - start);
-  return Math.min(1, base + ((1 - base) * Math.max(0, page - start)) / span);
-}
-
-export function pickOpenerLane(state, pc, rng = Math.random) {
-  const lane = pc.openerLane;
-  if (!lane) return null;
-  return rollLane(getEligibleOpeners(state), (t) => openerChance(t, state.current_page, state.active_campaign.total_pages, lane), rng);
-}
-
-// Opener first (the player paid for the arc), then discovery.
-const laneEvent = (state, pc) => pickOpenerLane(state, pc) ?? pickDiscoveryLane(state, pc);
-
-// A random event only (no tales): the filler used while an arc waits for its next chapter gap.
-// A discovery can still come through its lane here.
+// A random event only (no tales). A discovery can still come through its lane here.
 export function getRandomEventOnly(state, pc, fallback) {
   return pickDiscoveryLane(state, pc)
     ?? draw(state, pc, bucketize(eligibleRandoms(state, pc), null))
@@ -218,107 +162,35 @@ export function getRandomEventOnly(state, pc, fallback) {
     ?? fallback.poolEmptyEvent;
 }
 
-// ── Arcs ─────────────────────────────────────────────────────────────────────────────────────────────
-const chapterAt = (arc, i) => (arc?.chapter_content && i >= 0 && i < arc.chapter_content.length ? arc.chapter_content[i] : null);
-const minGap = (arc, i) => arc?.chapter_min_gaps?.[i] ?? 0;
-
-function gapFor(state, pc, arc, ch, arcState) {
-  const spill = state.current_page > state.active_campaign.total_pages;
-  const required = spill ? pc.spilloverGap : minGap(arc, ch);
-  const ref = ch === 0 ? arcState.gate_met_page : arcState.last_chapter_end_page;
-  const since = ref != null ? state.current_page - ref : Infinity;
-  return { required, since };
-}
-
-// Mid-arc: only this arc's next chapter, else a random filler.
-function midArc(state, pc, fallback) {
-  const arc = state.active_campaign.arcs.find((a) => a.id === state.active_arc);
-  const as = state.arc_states[state.active_arc] ?? {};
-  const ch = as.current_chapter ?? 0;
-  const { required, since } = gapFor(state, pc, arc, ch, as);
-  if (since >= Math.max(required, 1)) {
-    const next = chapterAt(arc, ch);
-    if (next) return { event: next, isStubChapter: !!next.stub, arcId: state.active_arc };
-  }
-  return { event: getRandomEventOnly(state, pc, fallback) };
-}
-
-// New-arc scan. No weights and no page cutoff: once an arc is owned and its opener flag is set, it starts as soon as
-// its gap has passed (the Endpoint waits for it, see checkCheckpoint). The first pass over a newly met gate only
-// records gate_met_page (a patch), so the gap is counted from when the gate was first met.
-function scanArcStarts(state, pc) {
-  const eligible = [];
-  const patches = [];
-  if (state.current_page >= state.arc_global_cooldown_until) {
-    for (const arc of state.active_campaign.arcs) {
-      if (!isOwned(arc, state.purchased_arcs)) continue;
-      const as = state.arc_states[arc.id] ?? {};
-      if (as.completed || as.abandoned) continue;
-      const ch = as.current_chapter ?? 0;
-      if (ch >= arc.chapters) continue;
-      const lost = state.arc_cooldowns[arc.id];
-      if (lost != null && state.current_page - lost < pc.arcCooldownPages) continue;
-      if (ch === 0 && (!evaluateGate(arc.gate, state) || isExcluded(arc.exclude, state.world_flags, state.soul_essence))) continue;
-      const { required, since } = gapFor(state, pc, arc, ch, as);
-      if (since < required) continue;
-      if (ch === 0 && as.gate_met_page == null) { patches.push({ arc_id: arc.id, page: state.current_page }); continue; }
-      if (chapterAt(arc, ch)) eligible.push(arc);
-    }
-  }
-  let arc = null;
-  let losers = null;
-  if (eligible.length) {
-    arc = eligible[Math.floor(Math.random() * eligible.length)];
-    losers = eligible.length > 1 ? eligible.filter((a) => a !== arc).map((a) => a.id) : null;
-  }
-  return { arc, losers, patches };
-}
-
-function startArc(state, scan) {
-  const ch = state.arc_states[scan.arc.id]?.current_chapter ?? 0;
-  const event = chapterAt(scan.arc, ch);
-  return { event, isStubChapter: !!event.stub, arcId: scan.arc.id, arcLosers: scan.losers, arcGateMetPatches: scan.patches.length ? scan.patches : null };
-}
-
 // ── Normal pick ──────────────────────────────────────────────────────────────────────────────────────
-const plain = (event, patches) => ({ event, isStubChapter: !!event.stub, arcId: null, arcLosers: null, arcGateMetPatches: patches?.length ? patches : null });
-
 // A tale may join the roll unless this many tales have just played in a row (maxConsecutiveTales).
-function pickNormal(state, pc, fallback, patches) {
+function pickNormal(state, pc, fallback) {
   const tales = state.pacing.consecutive_tales < pc.maxConsecutiveTales ? getEligibleTales(state) : [];
   const event = draw(state, pc, bucketize(eligibleRandoms(state, pc), tales))
     ?? draw(state, pc, bucketize(eligibleRandoms(state, pc, true), tales))
     ?? fallback.poolEmptyEvent;
-  return plain(event, patches);
+  return { event };
 }
 
 // Everything after the checkpoint check, minus the forced-tale floor. (Name kept for existing importers.)
 export function getWeightedPoolEvent(state, pc, fallback) {
-  if (state.active_arc) return midArc(state, pc, fallback);
-  const scan = scanArcStarts(state, pc);
-  if (scan.arc) return startArc(state, scan);
-  const lane = laneEvent(state, pc);
-  if (lane) return plain(lane, scan.patches);
-  return pickNormal(state, pc, fallback, scan.patches);
+  const lane = pickDiscoveryLane(state, pc);
+  if (lane) return { event: lane };
+  return pickNormal(state, pc, fallback);
 }
 
 export function resolveNextEvent(state, pc, fallback) {
-  const cp = checkCheckpoint(state, pc);
+  const cp = checkCheckpoint(state);
   if (cp) return { event: cp };
 
-  if (state.active_arc) return midArc(state, pc, fallback);
-
-  const scan = scanArcStarts(state, pc);
-  if (scan.arc) return startArc(state, scan);
-
-  // Lanes: an opener or a discovery that rolled in beats the tale floor and the share roll.
-  const lane = laneEvent(state, pc);
-  if (lane) return plain(lane, scan.patches);
+  // Lane: a discovery that rolled in beats the tale floor and the share roll.
+  const lane = pickDiscoveryLane(state, pc);
+  if (lane) return { event: lane };
 
   // Floor: a long run of random events forces a tale (when one is eligible).
   if (state.pacing.consecutive_random_events >= pc.maxConsecutiveRandom) {
     const tales = getEligibleTales(state);
-    if (tales.length) return plain(pickWeighted(tales), scan.patches);
+    if (tales.length) return { event: pickWeighted(tales) };
   }
-  return pickNormal(state, pc, fallback, scan.patches);
+  return pickNormal(state, pc, fallback);
 }

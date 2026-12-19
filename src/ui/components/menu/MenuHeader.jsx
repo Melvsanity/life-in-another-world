@@ -1,7 +1,7 @@
 import { useGameStore } from '../../../core/store/gameStore';
 import { GAME_CONFIG } from '../../../core/config/game_config';
 
-const TITLES = { settings: 'SETTINGS', codex: 'CODEX', anthology: 'ANTHOLOGY', gallery: 'GALLERY', leaderboard: 'LEADERBOARD' };
+const TITLES = { settings: 'SETTINGS', codex: 'CODEX', anthology: 'ANTHOLOGY', leaderboard: 'LEADERBOARD' };
 
 // Home shows the two-line wordmark; other panels show their own name. Right slot: GEM balance.
 export default function MenuHeader({ panel }) {

@@ -3,7 +3,7 @@
 export const STAT_BASE_CONFIG = { intercept: 40, rate: 2, softCap: 80, hardCap: 20, overcapStep: 5, overcapRate: 1 };
 export const DC_MODIFIERS = { easy: 0.15, medium: 0, hard: -0.2 };
 export const EVENT_TYPE_MODIFIERS = {
-  random_event: 0.05, tale: 0, arc: -0.05,
+  random_event: 0.05, tale: 0,
   main_intro: 0.05, main_checkpoint: 0, main_endpoint: -0.1,
 };
 export const DIFFICULTY_CHECK_MODIFIERS = { 1: 0, 2: -0.05, 3: -0.1 };
@@ -24,8 +24,8 @@ export const PACING_CONFIG = {
   // Event mix by phase (story/world.js PHASES: early / mid / late, as fractions of total_pages). Each page, one
   // bucket is rolled by these shares: 'tale' plus one bucket per random category (danger, one_time, filler, rumor).
   // Shares need not sum to 100: empty buckets are dropped and the rest are rescaled. Discovery is NOT here: it has
-  // its own lane (discoveryLane below), and so do arc openers (openerLane). Near a phase boundary the two phases'
-  // shares are blended (phaseBlend). PLACEHOLDERS: tune with tools/smoke.mjs.
+  // its own lane (discoveryLane below). Near a phase boundary the two phases' shares are blended (phaseBlend).
+  // PLACEHOLDERS: tune with tools/smoke.mjs.
   phaseShares: {
     default: { tale: 18, danger: 14, one_time: 22, filler: 36, rumor: 10 },
     early:   { tale: 18, danger: 12, one_time: 22, filler: 38, rumor: 10 },
@@ -43,22 +43,14 @@ export const PACING_CONFIG = {
   // and the lane fires with probability 1 - product(1 - p) over the eligible events. gapPages = minimum pages
   // between two discoveries. An undiscovered location may never appear in a run (by design). PLACEHOLDERS.
   discoveryLane: { base: 0.02, step: 0.02, cap: 0.5, gapPages: 5 },
-  // Arc opener lane. Only owned arcs. The chance starts at `base` when the opener's page window opens and ramps
-  // linearly to 1 (a guaranteed deadline) at the end of the window. PLACEHOLDER.
-  openerLane: { base: 0.05 },
 
   maxConsecutiveRandom: 4, // after this many random events in a row, a tale is forced (if one is eligible)
   maxConsecutiveTales: 1,  // a tale may join the roll while fewer than this many tales just played (1 = never back to back)
-
-  arcCooldownPages: 3,        // an arc that lost the start pick waits this many pages
-  arcGlobalCooldownPages: 3,  // after an arc ends, no new arc starts for this many pages
-  spilloverGap: 3,            // chapter gap once past total_pages
-  spilloverMax: 15,           // pages past total_pages before the Endpoint fires regardless of an active/pending arc
 };
 
 export const LEVEL_CONFIG = {
   startLevel: 1, maxLevel: 99, expBase: 10, expStep: 5, pointsPerLevel: 4,
-  exp: { statCheckPass: 1, chapterComplete: 3, arcComplete: 5 },
+  exp: { statCheckPass: 1 },
 };
 
 // Reward tiers for content. An outcome may write `exp: 'small'` or `soul_delta: '-medium'` (a leading minus

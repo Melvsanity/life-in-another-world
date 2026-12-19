@@ -15,4 +15,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 );
 
 // DEV TOOL: true shows the DEV button, false hides it. To remove it: delete this line and the src/dev folder.
-Object.values(import.meta.glob('./dev/index.js', { eager: true }))[0]?.enableDevTool?.(true);
+// Dev tool is OFF while the system is refactored (it still reads arcs / CGs). Re-enable after the dev refactor.
+// Object.values(import.meta.glob('./dev/index.js', { eager: true }))[0]?.enableDevTool?.(true);

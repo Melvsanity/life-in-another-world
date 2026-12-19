@@ -16,11 +16,6 @@ export function buildRuntimeEvent(scheduled, state, fallback) {
     ev = { id: so.id, type: so.type, title: so.title, text: resolveNodeText(so.text, so.text_variants, state.world_flags), image: so.image ?? null, choices: f(so.choices) };
   }
 
-  if (so.chapter != null) {
-    ev.arc_id = scheduled.arcId;
-    ev.chapter = so.chapter;
-    ev.auto_chapter_complete = !!scheduled.isStubChapter;
-  }
   ev.text = interpolateText(ev.text, buildVars(state));
   return ev;
 }

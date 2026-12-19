@@ -1,6 +1,6 @@
 // src/core/systems/choiceProcessor.js
 import { resolveCheck } from './checkResolver';
-import { computeChoicePoints, computeChoiceBonuses, getDifficultyMultiplier } from './formulas/pointFormulas';
+import { computeChoicePoints, getDifficultyMultiplier } from './formulas/pointFormulas';
 import { applyExp } from './formulas/levelFormulas';
 import { getRewardMultiplier, scaleReward } from './formulas/rewardFormulas';
 import { flattenFlagUnlocks } from './helpers/flagHelpers';
@@ -61,11 +61,6 @@ export function processChoice(state, choiceIndex, checkConfig, devMode, devFixed
   // Flags (de-duplicated)
   if (outcome?.unlocks?.flags?.length) updates.world_flags = [...new Set([...state.world_flags, ...flattenFlagUnlocks(outcome.unlocks.flags)])];
 
-  // CGs
-  const requested = [...(outcome?.unlocks?.cg ? [outcome.unlocks.cg] : []), ...(outcome?.unlocks?.cgs ?? [])];
-  const newCgs = [...new Set(requested)].filter((id) => !state.cg_collection.unlocked.includes(id));
-  if (newCgs.length) updates.cg_collection = { ...state.cg_collection, unlocked: [...state.cg_collection.unlocked, ...newCgs] };
-
   // Stats (limits from config)
   const appliedStatDelta = {};
   if (outcome?.stat_delta) {
@@ -85,8 +80,6 @@ export function processChoice(state, choiceIndex, checkConfig, devMode, devFixed
   const passed = rollResult && (rollResult.outcome === 'success' || rollResult.outcome === 'critical_success');
   let expGained = outcomeExp ?? 0;
   if (passed) expGained += LEVEL_CONFIG.exp.statCheckPass;
-  if (outcome?.arc_complete) expGained += LEVEL_CONFIG.exp.arcComplete;
-  else if (outcome?.chapter_complete) expGained += LEVEL_CONFIG.exp.chapterComplete;
   if (state.level >= LEVEL_CONFIG.maxLevel) expGained = 0;
   if (expGained > 0) {
     const lv = applyExp(state.level, state.exp, expGained, LEVEL_CONFIG);
@@ -95,7 +88,7 @@ export function processChoice(state, choiceIndex, checkConfig, devMode, devFixed
   }
 
   // Score
-  const raw = computeChoicePoints(ev.type, rollResult) + computeChoiceBonuses(!!outcome?.chapter_complete, !!outcome?.arc_complete, newCgs.length);
+  const raw = computeChoicePoints(ev.type, rollResult);
   const earned = Math.round(raw * getDifficultyMultiplier(state.difficulty));
   updates.run_score = state.run_score + earned;
 
@@ -104,12 +97,11 @@ export function processChoice(state, choiceIndex, checkConfig, devMode, devFixed
     choice_made: choice.label, roll_result: rollResult,
     outcome_text: interpolateText(outcome?.text, buildVars(state)),
     goto: outcome?.goto ?? null,
-    chapter_complete: !!outcome?.chapter_complete, arc_complete: !!outcome?.arc_complete, arc_end: !!outcome?.arc_end,
     is_terminal: isExitTarget(ev.id, outcome?.goto, state.active_campaign),
     cost, gold_delta: goldDelta, soul_delta: soulDelta,
     stat_delta: outcome?.stat_delta ? appliedStatDelta : null,
-    cg_unlocks: newCgs, points_earned: earned, exp_gained: expGained,
-    outcome_image: outcome?.image ?? null, outcome_cg: outcome?.cg ?? null,
+    points_earned: earned, exp_gained: expGained,
+    outcome_image: outcome?.image ?? null,
   };
-  return { updates, rollResult, historyEntry, newlyUnlockedCGs: newCgs };
+  return { updates, rollResult, historyEntry };
 }

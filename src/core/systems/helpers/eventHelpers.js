@@ -14,16 +14,11 @@ function allEvents(campaign) {
   return [
     ...(campaign.random_events ?? []),
     ...(campaign.tales ?? []),
-    ...(campaign.arcs ?? []).flatMap((a) => a.chapter_content ?? []),
     ...(campaign.intros ?? []),
     ...(campaign.checkpoints ?? []),
   ];
 }
 export const findNodeSource = (id, campaign) => allEvents(campaign).find((e) => e.id === id && hasNodeGraph(e)) ?? null;
-export function findOwningArcId(eventId, campaign) {
-  const arc = (campaign.arcs ?? []).find((a) => (a.chapter_content ?? []).some((c) => c.id === eventId));
-  return arc?.id ?? null;
-}
 
 // A choice's optional `cost: { gold?, soul? }` is paid up front.
 export function canAfford(cost, gold, soul) {
@@ -45,7 +40,7 @@ export function flattenNode(source, nodeId, worldFlags, stats, soulEssence) {
   const node = source.nodes.find((n) => n.id === nodeId) ?? source.nodes[0];
   return {
     id: source.id, type: source.type, title: source.title,
-    node_image: node.image ?? null, node_cg: node.cg ?? null, node_id: node.id,
+    node_image: node.image ?? null, node_id: node.id,
     text: resolveNodeText(node.text, node.text_variants, worldFlags),
     choices: filterChoicesByRequires(node.choices, worldFlags, stats, soulEssence),
   };

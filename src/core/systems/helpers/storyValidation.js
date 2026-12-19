@@ -36,7 +36,7 @@ export function findGlobalScalingIssues(events) {
   return issues;
 }
 
-export function validateStory(story, cgManifest = [], world = null) {
+export function validateStory(story, world = null) {
   if (!import.meta.env?.DEV) return;
   const w = (m) => console.warn(`⚠ [story] ${m}`);
   const total = story.total_pages;
@@ -63,7 +63,7 @@ export function validateStory(story, cgManifest = [], world = null) {
     w(`No failure ending matches '${reason}'. Add one (a condition without a reason matches any).`);
   }
 
-  const all = [...intros, ...cps, ...(story.random_events ?? []), ...(story.tales ?? []), ...(story.arcs ?? []).flatMap((a) => a.chapter_content ?? [])];
+  const all = [...intros, ...cps, ...(story.random_events ?? []), ...(story.tales ?? [])];
 
   // Ids key cooldowns, history and seen lists, so they must be unique across ALL content files.
   const seenIds = new Set();
@@ -98,11 +98,6 @@ export function validateStory(story, cgManifest = [], world = null) {
     });
   }));
 
-  const ids = new Set(cgManifest.map((c) => c.id));
-  all.forEach((e) => choicesOf(e).forEach((c) => [c.outcome, c.on_success, c.on_failure].forEach((o) => {
-    [o?.unlocks?.cg, o?.cg, ...(o?.unlocks?.cgs ?? [])].filter(Boolean).forEach((id) => { if (!ids.has(id)) w(`'${e.id}' references CG '${id}' missing from cg_manifest.`); });
-  })));
-
   // Chained tales: members point at a head; only the head is sold.
   const tales = story.tales ?? [];
   const byId = new Map(tales.map((t) => [t.id, t]));
@@ -110,7 +105,6 @@ export function validateStory(story, cgManifest = [], world = null) {
     const head = byId.get(t.chain_head);
     if (!head) { w(`Tale '${t.id}' has chain_head '${t.chain_head}' which doesn't exist.`); return; }
     if (head.chain_head) w(`Tale '${t.id}' points at '${head.id}', which is itself a chain member. Point at the first act.`);
-    if (head.arc_id || t.arc_id) w(`Tale '${t.id}': chains and arc openers shouldn't mix.`);
     if (t.price != null) w(`Tale '${t.id}' is a chain member, so its price is ignored. Price only the head.`);
     if (!t.gate?.flags) w(`Tale '${t.id}' is a chain member with no flag gate; it can fire before the earlier act.`);
   });
@@ -118,12 +112,6 @@ export function validateStory(story, cgManifest = [], world = null) {
   // Tales can repeat within a run unless they exclude themselves with a flag they set.
   tales.filter((t) => !t.stub && !t.repeatable && !excludeFlags(t).length).forEach((t) => {
     w(`Tale '${t.id}' has no exclude flag, so it can repeat within a run. Add one (and set it in an outcome), or write repeatable: true.`);
-  });
-
-  // Arc openers: the opener lane ramps them over their page window, so they need one (a phase, or gate.page).
-  // Gate them on pages, not on a location: no page is stored for when a location was found.
-  tales.filter((t) => t.arc_id && !t.gate?.page).forEach((t) => {
-    w(`Arc opener '${t.id}' has no page window (gate.page). Give it a phase so the opener lane can ramp it up to a deadline.`);
   });
 
   // ── World: phases, locations, districts ──
@@ -226,7 +214,7 @@ export function validateStory(story, cgManifest = [], world = null) {
   const flagSet = new Set(all.flatMap((e) => outcomesOf(e).flatMap(flagsSetBy)));
   const used = new Map(); // flag -> first event that reads it
   const use = (flag, id) => { if (flag && !used.has(flag)) used.set(flag, id); };
-  [...randoms, ...tales, ...(story.arcs ?? [])].forEach((e) => {
+  [...randoms, ...tales].forEach((e) => {
     flattenFlagUnlocks(e.gate?.flags).forEach((f) => use(f, e.id));
     excludeFlags(e).forEach((f) => use(f, e.id));
   });

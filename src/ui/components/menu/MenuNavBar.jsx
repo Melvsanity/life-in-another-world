@@ -1,7 +1,6 @@
 const ITEMS = [
   { id: 'codex', icon: 'ti-book-2', label: 'CODEX' },
   { id: 'anthology', icon: 'ti-books', label: 'ANTHOLOGY' },
-  { id: 'gallery', icon: 'ti-photo', label: 'GALLERY' },
   { id: 'leaderboard', icon: 'ti-trophy', label: 'BOARDS' },
 ];
 const SETTINGS = { id: 'settings', icon: 'ti-settings', label: 'SETTINGS' };

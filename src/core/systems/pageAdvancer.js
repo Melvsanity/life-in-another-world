@@ -9,7 +9,7 @@
 //    the page number is held while another unresolved checkpoint is due on the same page.
 //  - Soul Essence 0: leaving a page at 0 sets soul_zero_warning. Leaving the NEXT page still at 0 = game over.
 //    The Endpoint page never game-overs; the ending is chosen from gold/soul.
-import { findNodeSource, findOwningArcId, flattenNode } from './helpers/eventHelpers';
+import { findNodeSource, flattenNode } from './helpers/eventHelpers';
 import { buildVars, interpolateText } from './helpers/textHelpers';
 import { findBestMatch, findAllMatches } from './endingMatcher';
 import { makeLeaderboardEntry } from './queries/leaderboardQueries';
@@ -57,39 +57,8 @@ export function advancePage(state, pc, fallback) {
   if (nextNode && !nextNode.exit) {
     const hopped = flattenNode(source, nextNode.id, state.world_flags, state.stats, state.soul_essence);
     hopped.text = interpolateText(hopped.text, buildVars(state));
-    // Keep the arc info that eventPresenter put on the first node.
-    if (ev.arc_id != null) {
-      hopped.arc_id = ev.arc_id;
-      hopped.chapter = ev.chapter;
-      hopped.auto_chapter_complete = ev.auto_chapter_complete;
-    }
     return { outcome: 'node_hopped', updates: { current_event: hopped, pending_roll_result: null } };
   }
-
-  // ── Arc tracking ──
-  const sourceArcId = last ? findOwningArcId(last.id, campaign) : null;
-  const autoComplete = !!ev.auto_chapter_complete;
-  let activeArc = state.active_arc;
-  let arcStates = null;
-  let arcCooldownUntil = state.arc_global_cooldown_until;
-  if (last && sourceArcId && (last.chapter_complete || last.arc_complete || last.arc_end || autoComplete)) {
-    const prev = state.arc_states[sourceArcId] ?? {};
-    const done = last.arc_complete || last.arc_end;
-    arcStates = {
-      ...state.arc_states,
-      [sourceArcId]: {
-        ...prev, unlocked: true, unlock_page: prev.unlock_page ?? state.current_page,
-        current_chapter: done ? prev.current_chapter ?? 0 : (prev.current_chapter ?? 0) + 1,
-        last_chapter_end_page: state.current_page, completed: !!last.arc_complete, abandoned: !!last.arc_end,
-      },
-    };
-    activeArc = done ? null : sourceArcId;
-    if (done) arcCooldownUntil = state.current_page + pc.arcGlobalCooldownPages;
-  }
-  const arcPatch = {
-    active_arc: activeArc, arc_global_cooldown_until: arcCooldownUntil,
-    ...(arcStates ? { arc_states: arcStates } : {}),
-  };
 
   const prevType = ev.type;
   const prevId = ev.id;
@@ -116,7 +85,7 @@ export function advancePage(state, pc, fallback) {
           playerName: state.player_name, hostName: state.host_name, difficulty: state.difficulty, pageReached: state.current_page,
           resultType: 'ending', resultId: ending?.id ?? null, finalScore: score,
         })],
-        seen_endings: seen, ...arcPatch,
+        seen_endings: seen,
       },
     };
   }
@@ -149,7 +118,6 @@ export function advancePage(state, pc, fallback) {
         consecutive_tales: isTale ? state.pacing.consecutive_tales + 1 : 0,
       },
       random_event_cooldowns: cooldowns,
-      ...arcPatch,
     },
   };
 }

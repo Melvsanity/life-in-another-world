@@ -1,5 +1,5 @@
 // tools/smoke.mjs
-// Headless engine smoke test. Run: npx esbuild tools/smoke.mjs --bundle --platform=node --format=esm --outfile=/tmp/smoke.mjs && node /tmp/smoke.mjs
+// Headless engine smoke test.
 // === HOW TO RUN ===
 // npx esbuild tools/smoke.mjs --bundle --platform=node --format=esm --outfile=tools/.out/smoke.mjs; node tools/.out/smoke.mjs
 // === WHAT IT DOES ===
@@ -7,9 +7,9 @@
 // 2. Runs a series of random runs through the story, answering choices randomly.
 // 3. Checks that the engine never soft-locks, and that all phases appear in order and within their page ranges.
 // 4. Prints a summary of the runs, including early deaths (which are used to tune starting Soul),
-//    the random-event category mix (overall and per phase), how often the pool ran empty, whether every started
-//    arc finished, how far the chained rookie tale got, how often (and on which page) each discovery event and each
-//    arc opener played, and the average end-of-run level / Soul / gold (to calibrate rewards and the level curve).
+//    the random-event category mix (overall and per phase), how often the pool ran empty, how far the chained
+//    rookie tale got, how often (and on which page) each discovery event played, and the average end-of-run
+//    level / Soul / gold (to calibrate rewards and the level curve).
 
 import { STORY } from '../src/core/data/content_registry';
 import { INITIAL_RUN_STATE, createRunState } from '../src/core/store/runState';
@@ -29,7 +29,6 @@ const EARLY_PAGE = 5; // a game over on or before this page counts as an early d
 const TEMPLATE_BEFORE = JSON.stringify(INITIAL_RUN_STATE); // must be identical after all runs
 const CATEGORY_OF = new Map(STORY.random_events.map((e) => [e.id, e.category ?? 'uncategorized']));
 const DISCOVERY_IDS = STORY.random_events.filter((e) => e.category === 'discovery').map((e) => e.id);
-const OPENER_IDS = STORY.tales.filter((x) => x.arc_id).map((x) => x.id);
 const ROOKIE_ACTS = ['tale_rookie_1', 'tale_rookie_2', 'tale_rookie_3'];
 // Phase names in story order (by start), and the phase a page falls in (no blending: just the nominal phase).
 const PHASE_ORDER = Object.entries(STORY.phases ?? {}).sort((a, b) => a[1][0] - b[1][0]);
@@ -40,7 +39,7 @@ const phaseOf = (state) => {
   return name;
 };
 
-function run(purchasedArcs) {
+function run() {
   const intro = pickIntro(STORY);
   const pages = rollPhasePages(STORY);
   const start = rollStartingResources(STORY); // { gold, soul }
@@ -49,9 +48,8 @@ function run(purchasedArcs) {
     intro_id: intro.id, phase_pages: pages, run_phases: buildRunPhases(STORY, intro.id, pages),
     difficulty: 1, player_name: 'T', gems: 0,
     // Only HEAD ids are ever purchased: the rookie chain's later acts unlock through tale_rookie_1.
-    purchased_tales: ['tale_midnight_customer', 'tale_rookie_1'], purchased_arcs: purchasedArcs,
+    purchased_tales: ['tale_midnight_customer', 'tale_rookie_1'],
     seen_random_events: [], seen_tales: [], seen_endings: [], leaderboard: [], lifetime: INITIAL_LIFETIME, playthroughs_completed: 0,
-    cg_collection: { unlocked: [], seen_this_run: [] },
   };
   const apply = (u) => { s = { ...s, ...u }; };
   const types = {};
@@ -59,7 +57,6 @@ function run(purchasedArcs) {
   const catsByPhase = {}; // phase -> category -> count
   const seenAt = {}; // page each phase (intro/checkpoint/endpoint) actually appeared on
   const discAt = {}; // page each discovery event first played on
-  const openerAt = {}; // page each arc opener first played on
 
   for (let guard = 0; guard < 1000; guard++) {
     if (s.pending_stat_points > 0) apply({ stats: { ...s.stats, str: s.stats.str + s.pending_stat_points }, pending_stat_points: 0 });
@@ -80,7 +77,6 @@ function run(purchasedArcs) {
       ((catsByPhase[ph] ??= {})[key] = (catsByPhase[ph][key] ?? 0) + 1);
       if (key === 'discovery' && !(ev.id in discAt)) discAt[ev.id] = s.current_page;
     }
-    if (OPENER_IDS.includes(ev.id) && firstNode && !(ev.id in openerAt)) openerAt[ev.id] = s.current_page;
 
     const ok = ev.choices.map((c, i) => [c, i]).filter(([c]) => canAfford(c.cost, s.gold, s.soul_essence));
     if (!ok.length) throw new Error(`soft-lock on ${ev.id}/${ev.node_id} (start gold ${start.gold}, soul ${start.soul})`);
@@ -103,9 +99,8 @@ function run(purchasedArcs) {
       if (advanceEngine(s, PACING_CONFIG, FALLBACK_CONTENT) !== null) throw new Error('engine scheduled an event after the run ended');
       return {
         outcome: a.outcome, page: s.current_page, ending: s.current_ending?.id ?? s.current_failure_ending?.id, types, cats, catsByPhase,
-        arcDone: s.arc_states.landlord?.completed, arcFlag: s.world_flags.includes('met_landlord_arc'),
         history: s.event_history.map((h) => h.id),
-        start, seenAt, discAt, openerAt, intro: intro.id, pages, score: s.run_score, gems: s.current_run_gems_earned,
+        start, seenAt, discAt, intro: intro.id, pages, score: s.run_score, gems: s.current_run_gems_earned,
         end: { level: s.level, soul: s.soul_essence, gold: s.gold },
       };
     }
@@ -119,20 +114,16 @@ const catTotals = {};
 const phaseTotals = {}; // phase -> category -> count
 const rookie = { act1: 0, act2: 0, act3: 0 };
 const discPages = {}; // discovery id -> pages it first played on (one per run that met it)
-const openerPages = {}; // opener id -> pages (owned-arc runs only)
-let maxPage = 0, arcRuns = 0, arcDone = 0, dupCheckpoint = 0, earlyDeaths = 0, rangeViolations = 0, pageMismatch = 0;
-let flaggedEndings = 0, flaggedDone = 0, taleTotal = 0;
+let maxPage = 0, dupCheckpoint = 0, earlyDeaths = 0, rangeViolations = 0, pageMismatch = 0, taleTotal = 0;
 const startRange = { goldMin: Infinity, goldMax: -Infinity, soulMin: Infinity, soulMax: -Infinity };
 const earlyDeathStarts = [];
 const scores = [], gemsPerRun = [];
 const endLevel = [], endSoul = [], endGold = []; // finished runs only (an ending, not a game over)
 
 for (let i = 0; i < RUNS; i++) {
-  const owned = i % 2 ? ['landlord'] : [];
-  const r = run(owned);
+  const r = run();
   tally[r.outcome + ':' + r.ending] = (tally[r.outcome + ':' + r.ending] ?? 0) + 1;
   maxPage = Math.max(maxPage, r.page);
-  if (owned.length) { arcRuns++; if (r.arcDone) arcDone++; }
   introCount[r.intro] = (introCount[r.intro] ?? 0) + 1;
   scores.push(r.score); gemsPerRun.push(r.gems);
   if (r.outcome === 'ending') { endLevel.push(r.end.level); endSoul.push(r.end.soul); endGold.push(r.end.gold); }
@@ -140,11 +131,8 @@ for (let i = 0; i < RUNS; i++) {
   for (const [k, v] of Object.entries(r.cats)) catTotals[k] = (catTotals[k] ?? 0) + v;
   for (const [ph, m] of Object.entries(r.catsByPhase)) for (const [k, v] of Object.entries(m)) ((phaseTotals[ph] ??= {})[k] = (phaseTotals[ph][k] ?? 0) + v);
   Object.entries(r.discAt).forEach(([id, pg]) => { (discPages[id] ??= []).push(pg); });
-  Object.entries(r.openerAt).forEach(([id, pg]) => { (openerPages[id] ??= []).push(pg); });
   taleTotal += r.types.tale ?? 0;
   ROOKIE_ACTS.forEach((id, n) => { if (r.history.includes(id)) rookie[`act${n + 1}`]++; });
-  // An owned arc whose opener flag was set must finish when the run reaches its ending (the Endpoint waits for it).
-  if (owned.length && r.outcome === 'ending' && r.arcFlag) { flaggedEndings++; if (r.arcDone) flaggedDone++; }
 
   const phaseIds = [r.intro, ...STORY.checkpoints.map((c) => c.id)];
   const done = r.history.filter((h) => phaseIds.includes(h));
@@ -184,13 +172,11 @@ const phaseMix = Object.fromEntries(Object.entries(phaseTotals).map(([ph, m]) =>
   return [ph, Object.fromEntries(Object.entries(m).map(([k, v]) => [k, pct(v, total)]))];
 }));
 console.log('results', tally);
-console.log({ introCount, rangeViolations, pageMismatch });
-console.log({ maxPage, arcRuns, arcCompletedWhenOwned: arcDone, flaggedArcEndings: flaggedEndings, flaggedArcFinished: flaggedDone });
+console.log({ introCount, rangeViolations, pageMismatch, maxPage });
 console.log({ earlyDeaths, earlyDeathRate: earlyDeaths / RUNS, earlyPageCutoff: EARLY_PAGE });
 console.log('random events played by category', catTotals, '| pool_empty %:', pct(catTotals.pool_empty ?? 0, randomPlayed), '| uncategorized %:', pct(catTotals.uncategorized ?? 0, randomPlayed));
 console.log('category mix by phase (% of that phase\'s random events)', phaseMix);
 console.log('discovery events (all runs)', laneReport(DISCOVERY_IDS, discPages, RUNS));
-console.log('arc openers (owned-arc runs only)', laneReport(OPENER_IDS, openerPages, arcRuns));
 console.log('tales per run', Math.round((taleTotal / RUNS) * 10) / 10, '| rookie chain reached (runs)', rookie);
 console.log('end of run (finished runs): average level / Soul / gold', { level: avg(endLevel), soul: avg(endSoul), gold: avg(endGold) }, '| max Soul', endSoul.length ? Math.max(...endSoul) : null);
 console.log('score', { avg: avg(scores), min: Math.min(...scores), max: Math.max(...scores) }, 'gems/run', { avg: avg(gemsPerRun), max: Math.max(...gemsPerRun) });
@@ -198,5 +184,4 @@ console.log('rolled start range', startRange, 'configured', { gold: STORY.starti
 if (earlyDeathStarts.length) console.log('early death starts', earlyDeathStarts.slice(0, 10));
 if (JSON.stringify(INITIAL_RUN_STATE) !== TEMPLATE_BEFORE) throw new Error('INITIAL_RUN_STATE was mutated during the runs');
 if (rangeViolations) throw new Error('phase appeared outside its range');
-if (flaggedEndings !== flaggedDone) throw new Error('an arc whose opener was played did not finish before the ending');
 if (startRange.soulMin < STORY.starting_soul.min || startRange.goldMax > STORY.starting_gold.max) throw new Error('start roll outside range');

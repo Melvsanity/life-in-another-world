@@ -63,12 +63,12 @@ function ClearSaveRow() {
       <div className="sp-danger-row">
         <div className="sp-row-text">
           <span className="sp-row-label">CLEAR SAVE DATA</span>
-          <span className="sp-row-hint">{locked ? 'Cannot be cleared mid-run. Return to the Menu or Title first.' : 'Permanently deletes your profile, GEM, purchases, CGs, epilogues and leaderboard on this device. Cannot be undone.'}</span>
+          <span className="sp-row-hint">{locked ? 'Cannot be cleared mid-run. Return to the Menu or Title first.' : 'Permanently deletes your profile, GEM, purchases, epilogues and leaderboard on this device. Cannot be undone.'}</span>
         </div>
         <button className="sp-danger-btn" disabled={locked} onClick={() => setOpen(true)}>CLEAR</button>
       </div>
       <ConfirmModal open={open} icon="ti-alert-triangle" title="Clear save data?" confirmLabel="CLEAR DATA" cancelLabel="CANCEL" onConfirm={() => { clearSaveData(); setOpen(false); }} onCancel={() => setOpen(false)} danger>
-        This erases <em>everything</em> saved on this device: your name, GEM, purchased Tales and Arcs, CGs, epilogues and leaderboard. This cannot be undone.
+        This erases <em>everything</em> saved on this device: your name, GEM, purchased Tales, epilogues and leaderboard. This cannot be undone.
       </ConfirmModal>
     </>
   );

@@ -3,7 +3,6 @@
 export const EVENT_TYPE = {
   RANDOM: 'random_event',
   TALE: 'tale',
-  ARC: 'arc',
   INTRO: 'main_intro',
   CHECKPOINT: 'main_checkpoint',
   ENDPOINT: 'main_endpoint',

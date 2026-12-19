@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGameStore } from '../../core/store/gameStore';
-import { CG_MANIFEST } from '../../core/data/content_registry';
-import { resolveDisplayImage } from '../../core/systems/helpers/imageRefHelpers';
 import { buildPageSegments, getPageRewardTotals } from '../../core/systems/helpers/pageSegments';
 import { canAfford } from '../../core/systems/helpers/eventHelpers';
 import { getCheckChance } from '../../core/systems/checkResolver';
@@ -19,7 +17,6 @@ const EVENT_TYPE_LABELS = {
   main_endpoint: { label: 'ENDPOINT', color: 'var(--color-danger)' },
   random_event: { label: 'RANDOM EVENT', color: 'var(--color-type-random)' },
   tale: { label: 'TALE', color: 'var(--color-type-tale)' },
-  arc: { label: 'ARC', color: 'var(--color-type-arc)' },
 };
 const ROLL_LABELS = { critical_success: 'CRITICAL SUCCESS', success: 'SUCCESS', failure: 'FAILURE', critical_failure: 'FUMBLE' };
 const fmtPct = (p) => `${Math.round(p * 1000) / 10}%`; // 0.305 -> "30.5%", 0.85 -> "85%"
@@ -86,13 +83,12 @@ function OutcomeRoll({ result }) {
   );
 }
 
-function NarrationSegment({ text, image, cg, visible }) {
-  const url = resolveDisplayImage(image, cg, CG_MANIFEST);
-  return <div className="event-segment">{url && <SegmentImage src={url} />}<SegmentText text={text} visible={visible} /></div>;
+function NarrationSegment({ text, image, visible }) {
+  return <div className="event-segment">{image && <SegmentImage src={image} />}<SegmentText text={text} visible={visible} /></div>;
 }
 
 function OutcomeSegment({ entry, visible, done }) {
-  const url = resolveDisplayImage(entry.outcome_image, entry.outcome_cg, CG_MANIFEST);
+  const url = entry.outcome_image;
   return (
     <div className="event-segment is-outcome">
       {url && <SegmentImage src={url} />}
@@ -211,7 +207,7 @@ export default function EventCard() {
         return (
           <div key={seg.key} ref={isLast ? lastSegmentRef : null}>
             {seg.kind === 'narration'
-              ? <NarrationSegment text={seg.text} image={seg.image} cg={seg.cg} visible={visible} />
+              ? <NarrationSegment text={seg.text} image={seg.image} visible={visible} />
               : <OutcomeSegment entry={seg.entry} visible={visible} done={!isLast || done} />}
           </div>
         );

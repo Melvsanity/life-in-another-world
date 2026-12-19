@@ -22,11 +22,6 @@ export const INITIAL_RUN_STATE = {
   pacing: { consecutive_random_events: 0, consecutive_tales: 0 },
   random_event_cooldowns: {},
 
-  active_arc: null,
-  arc_states: {},
-  arc_cooldowns: {},
-  arc_global_cooldown_until: 0,
-
   current_event: null,
   event_history: [],
   current_page_history: [],

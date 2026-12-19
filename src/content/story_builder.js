@@ -4,11 +4,9 @@
 // Types are tagged here, so content files never write `type`.
 import { RANDOM_EVENTS } from './story/random_events';
 import { TALES } from './story/tales';
-import { ARCS } from './story/arcs';
 import { INTROS, CHECKPOINTS, ENDPOINT } from './story/main_story';
 import { LOCATIONS, PHASES, WORLD } from './story/world';
 import { ENDINGS, EPILOGUES, FAILURE_ENDINGS } from './endings';
-import { CG_MANIFEST } from './cg_manifest';
 import { validateStory } from '../core/systems/helpers/storyValidation';
 import { expandEvent, resolveTiers } from '../core/systems/helpers/storyExpand';
 import { REWARD_TIERS } from '../core/config/engine_defaults';
@@ -41,18 +39,14 @@ export const MERCHANT_STORY = {
     ENDPOINT,
   ].map((p) => ({ ...tiers(p), type: p.beat_type })),
   random_events: RANDOM_EVENTS.map((e) => ({ ...prep(e), type: EVENT_TYPE.RANDOM })),
-  tales: [
-    ...TALES.map((t) => ({
-      icon: '📖', ...prep(t),
-      ...(t.chain_head && headFree.has(t.chain_head) ? { owned_by_default: true } : {}),
-      type: EVENT_TYPE.TALE,
-    })),
-    ...ARCS.map((a) => ({ icon: '📖', ...prep(a.opener), type: EVENT_TYPE.ARC })),
-  ],
-  arcs: ARCS.map(({ opener, ...arc }) => ({ ...expandEvent(arc, WORLD, TOTAL_PAGES), chapter_content: arc.chapter_content.map((c) => ({ ...tiers(c), type: EVENT_TYPE.ARC })) })), // eslint-disable-line no-unused-vars
+  tales: TALES.map((t) => ({
+    icon: '📖', ...prep(t),
+    ...(t.chain_head && headFree.has(t.chain_head) ? { owned_by_default: true } : {}),
+    type: EVENT_TYPE.TALE,
+  })),
   endings: ENDINGS,
   epilogues: EPILOGUES,
   failure_endings: FAILURE_ENDINGS,
 };
 
-validateStory(MERCHANT_STORY, CG_MANIFEST, WORLD);
+validateStory(MERCHANT_STORY, WORLD);

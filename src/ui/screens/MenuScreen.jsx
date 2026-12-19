@@ -6,7 +6,6 @@ import MenuNavBar from '../components/menu/MenuNavBar';
 import MenuHomeContent from './MenuHomeContent';
 import CodexScreen from './CodexScreen';
 import AnthologyScreen from './AnthologyScreen';
-import GalleryScreen from './GalleryScreen';
 import LeaderboardScreen from './LeaderboardScreen';
 import SettingsPanelBody from '../components/SettingsPanelBody';
 import AboutScreen from './AboutScreen';
@@ -29,7 +28,6 @@ export default function MenuScreen() {
         {panel === 'settings' && <SettingsPanelBody onOpenAbout={openAbout} />}
         {panel === 'codex' && <CodexScreen />}
         {panel === 'anthology' && <AnthologyScreen />}
-        {panel === 'gallery' && <div className="menu-panel"><GalleryScreen /></div>}
         {panel === 'leaderboard' && <LeaderboardScreen />}
       </BaseScreen>
       {showAbout && createPortal(<div className="menu-about-layer"><AboutScreen onBack={closeAbout} /></div>, document.body)}

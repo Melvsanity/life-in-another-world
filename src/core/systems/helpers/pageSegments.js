@@ -7,7 +7,6 @@ export function snapshotNarration(event) {
   return {
     narration_text: event?.text ?? '',
     narration_image: event?.node_image ?? event?.image ?? null,
-    narration_cg: event?.node_cg ?? event?.cg ?? null,
   };
 }
 export function resolveNext(entry, campaign) {
@@ -21,7 +20,7 @@ export function buildPageSegments(pageHistory, currentEvent, campaign = null) {
   const push = (seg, brk) => { if (brk && segments.length > 0) segments = []; segments.push(seg); };
   pageHistory.forEach((entry, i) => {
     if (entry.narration_text != null) {
-      push({ kind: 'narration', key: `n-${i}`, text: entry.narration_text, image: entry.narration_image ?? null, cg: entry.narration_cg ?? null },
+      push({ kind: 'narration', key: `n-${i}`, text: entry.narration_text, image: entry.narration_image ?? null },
         !!getNodeDef(campaign, entry.id, entry.node_id)?.screen_break);
     }
     segments.push({ kind: 'outcome', key: `o-${i}`, entry });
@@ -29,7 +28,7 @@ export function buildPageSegments(pageHistory, currentEvent, campaign = null) {
   const last = pageHistory.length ? pageHistory[pageHistory.length - 1] : null;
   const answered = !!last && !!currentEvent && last.id === currentEvent.id && (last.node_id ?? null) === (currentEvent.node_id ?? null);
   if (currentEvent && !answered) {
-    push({ kind: 'narration', key: 'n-live', text: currentEvent.text, image: currentEvent.node_image ?? currentEvent.image ?? null, cg: currentEvent.node_cg ?? currentEvent.cg ?? null },
+    push({ kind: 'narration', key: 'n-live', text: currentEvent.text, image: currentEvent.node_image ?? currentEvent.image ?? null },
       !!getNodeDef(campaign, currentEvent.id, currentEvent.node_id)?.screen_break);
   }
   return { segments, answered, next: answered ? resolveNext(last, campaign) : null };
