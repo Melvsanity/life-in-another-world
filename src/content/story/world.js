@@ -7,9 +7,8 @@
 // from both phases are eligible. A 200- or 500-page run scales on its own. Page 1 is the intro, so a range never
 // starts before page 2. PLACEHOLDER boundaries: tune with tools/smoke.mjs.
 export const PHASES = {
-  early: [0, 0.3],
-  mid:   [0.3, 0.6],
-  late:  [0.6, null],
+  early: [0, 0.5],
+  late:  [0.5, null],
 };
 
 // LOCATIONS: every settlement. Flags follow the reference naming:

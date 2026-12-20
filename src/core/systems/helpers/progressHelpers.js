@@ -16,7 +16,7 @@ export function phaseWeights(progress, phases, blend = 0) {
   const list = Object.entries(phases ?? {}).sort((a, b) => a[1][0] - b[1][0]);
   if (!list.length) return {};
   let idx = 0;
-  list.forEach(([, win], i) => { if (progress >= win[0]) idx = i; });
+  list.forEach(([, win], i) => { if (i === 0 || progress > win[0]) idx = i; }); // a boundary belongs to the earlier phase
   const half = (blend ?? 0) / 2;
   if (half > 0) {
     for (let i = 1; i < list.length; i++) {

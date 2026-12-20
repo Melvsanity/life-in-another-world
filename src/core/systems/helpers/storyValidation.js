@@ -214,9 +214,8 @@ export function validateStory(story, world = null) {
     if (PHASES) {
       Object.keys(PHASES).forEach((pid) => {
         const r = !badWindow(PHASES[pid]) ? phaseRange(pid, PHASES, total) : null;
-        // Boundary pages belong to both neighbouring phases, so count events that reach the phase's interior pages
-        // (otherwise an event ending at the boundary would hide a shortage in the next phase).
-        if (r) starvation(`Phase '${pid}'`, r.min + 1, r.max == null ? undefined : r.max - 1);
+        // Phase pages no longer overlap (a boundary page belongs to the earlier phase), so count the phase's own pages.
+        if (r) starvation(`Phase '${pid}'`, r.min, r.max ?? undefined);
       });
     }
   }

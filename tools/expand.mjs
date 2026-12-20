@@ -12,35 +12,36 @@ const t = (name, cond) => { console.log(cond ? 'PASS' : 'FAIL', name); if (!cond
 const flagsOf = (e) => (e.gate?.flags ?? []).map((f) => f.flag);
 const throws = (fn) => { try { fn(); return false; } catch { return true; } };
 
-// ── Phases (fractions of total_pages) ──
+// ── Phases (fractions of total_pages). A boundary page belongs to the EARLIER phase: a phase covers (from, to] ──
 let e = expandEvent({ id: 'p1', phase: 'early' }, WORLD, 100);
-t('phase early on 100 pages -> 2..30', e.gate.page.min === 2 && e.gate.page.max === 30);
-
-e = expandEvent({ id: 'p2', phase: 'mid' }, WORLD, 100);
-t('phase mid on 100 pages -> 30..60', e.gate.page.min === 30 && e.gate.page.max === 60);
+t('phase early on 100 pages -> 2..50', e.gate.page.min === 2 && e.gate.page.max === 50);
 
 e = expandEvent({ id: 'p3', phase: 'late' }, WORLD, 100);
-t('late phase is open-ended (no max)', e.gate.page.min === 60 && !('max' in e.gate.page));
+t('late starts the page after the boundary and is open-ended', e.gate.page.min === 51 && !('max' in e.gate.page));
 
-e = expandEvent({ id: 'p4', phase: ['early', 'mid'] }, WORLD, 100);
-t('phase list spans first start to last end', e.gate.page.min === 2 && e.gate.page.max === 60);
+e = expandEvent({ id: 'p4', phase: ['early', 'late'] }, WORLD, 100);
+t('a list of both phases spans the whole run', e.gate.page.min === 2 && !('max' in e.gate.page));
 
-e = expandEvent({ id: 'p5', phase: ['mid', 'late'] }, WORLD, 100);
-t('a list that includes an open-ended phase has no max', e.gate.page.min === 30 && !('max' in e.gate.page));
+e = expandEvent({ id: 'p6', phase: 'late' }, WORLD, 200);
+t('phases scale with total_pages (200 pages: late starts at 101)', e.gate.page.min === 101);
+e = expandEvent({ id: 'p6b', phase: 'early' }, WORLD, 200);
+t('phases scale with total_pages (200 pages: early ends at 100)', e.gate.page.max === 100);
+e = expandEvent({ id: 'p7', phase: 'late' }, WORLD, 500);
+t('phases scale with total_pages (500 pages: late starts at 251)', e.gate.page.min === 251);
 
-e = expandEvent({ id: 'p6', phase: 'mid' }, WORLD, 200);
-t('phases scale with total_pages (200 pages)', e.gate.page.min === 60 && e.gate.page.max === 120);
-
-e = expandEvent({ id: 'p7', phase: 'mid' }, WORLD, 500);
-t('phases scale with total_pages (500 pages)', e.gate.page.min === 150 && e.gate.page.max === 300);
+t('a boundary page belongs to exactly one phase (no gap, no overlap)', [100, 101, 150, 200, 333, 500].every((n) => {
+  const a = expandEvent({ id: 'a', phase: 'early' }, WORLD, n).gate.page;
+  const b = expandEvent({ id: 'b', phase: 'late' }, WORLD, n).gate.page;
+  return b.min === a.max + 1;
+}));
 
 e = expandEvent({ id: 'p8', phase: 'early', gate: { page: { min: 5, max: 9 } } }, WORLD, 100);
 t('a hand-written page gate wins over phase', e.gate.page.min === 5 && e.gate.page.max === 9);
 
-e = expandEvent({ id: 'p9', phase: 'nope' }, WORLD, 100);
-t('an unknown phase adds no page gate (the validator warns)', e.gate === undefined);
-
-t('a phase without total_pages fails loudly', throws(() => expandEvent({ id: 'p10', phase: 'early' }, WORLD)));
+t('an unknown phase fails loudly', throws(() => expandEvent({ id: 'p9', phase: 'nope' }, WORLD, 100)));
+t('the removed mid phase fails loudly', throws(() => expandEvent({ id: 'p9b', phase: 'mid' }, WORLD, 100)));
+t('a list with one unknown phase fails loudly', throws(() => expandEvent({ id: 'p9c', phase: ['early', 'mid'] }, WORLD, 100)));
+t('the error names the event', (() => { try { expandEvent({ id: 'p9d', phase: 'mid' }, WORLD, 100); } catch (err) { return err.message.includes('p9d'); } return false; })());
 t('a location without total_pages fails loudly', throws(() => expandEvent({ id: 'p11', location: 'cloverleaf' }, WORLD)));
 t('a discovery without total_pages fails loudly', throws(() => expandEvent({ id: 'p12', discovers: 'cloverleaf' }, WORLD)));
 
@@ -58,7 +59,7 @@ e = expandEvent({ id: 'w3', discovers: 'ironvein' }, WORLD, 200);
 t('discovery takes its location window (ironvein on 200 pages -> 40..160)', e.gate.page.min === 40 && e.gate.page.max === 160);
 
 e = expandEvent({ id: 'w4', location: 'cloverleaf', phase: 'late' }, WORLD, 100);
-t('an explicit phase wins over the location window', e.gate.page.min === 60 && !('max' in e.gate.page));
+t('an explicit phase wins over the location window', e.gate.page.min === 51 && !('max' in e.gate.page));
 
 // ── The old zone system is gone ──
 e = expandEvent({ id: 'z0', zone: 'village' }, WORLD, 100);

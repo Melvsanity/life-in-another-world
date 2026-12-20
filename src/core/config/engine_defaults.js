@@ -21,7 +21,7 @@ export const STAT_CHECK_CONFIG = {
 export const PACING_CONFIG = {
   randomEventCooldown: 6,
 
-  // Event mix by phase (story/world.js PHASES: early / mid / late, as fractions of total_pages). Each page, one
+  // Event mix by phase (story/world.js PHASES: early / late, as fractions of total_pages). Each page, one
   // bucket is rolled by these shares: 'tale' plus one bucket per random category (danger, one_time, filler, rumor).
   // Shares need not sum to 100: empty buckets are dropped and the rest are rescaled. Discovery is NOT here: it has
   // its own lane (discoveryLane below). Near a phase boundary the two phases' shares are blended (phaseBlend).
@@ -29,7 +29,6 @@ export const PACING_CONFIG = {
   phaseShares: {
     default: { tale: 18, danger: 14, one_time: 22, filler: 36, rumor: 10 },
     early:   { tale: 18, danger: 12, one_time: 22, filler: 38, rumor: 10 },
-    mid:     { tale: 20, danger: 20, one_time: 18, filler: 32, rumor: 10 },
     late:    { tale: 25, danger: 25, one_time: 12, filler: 28, rumor: 10 },
   },
   // Width of the blend band around each phase boundary, as a fraction of total_pages (0.1 = 10% of the run,
@@ -78,7 +77,7 @@ export const REWARD_TIERS = {
 // Progression scaling for TIERED rewards only (soul_delta / exp / gold_delta written as tier names). The multiplier for a phase
 // applies on top of the tier number, blended across boundaries by PACING_CONFIG.phaseBlend. Rewards and penalties
 // scale together. Raw numbers, costs, refunds and stat deltas never scale. PLACEHOLDERS: tune with tools/smoke.mjs.
-export const REWARD_SCALE = { early: 1, mid: 1.5, late: 2 };
+export const REWARD_SCALE = { early: 1, late: 1.75 };
 
 // Hard bounds for a single stat (applyLevelUp clamps to these).
 export const STAT_LIMITS = { min: 2, max: 50 };

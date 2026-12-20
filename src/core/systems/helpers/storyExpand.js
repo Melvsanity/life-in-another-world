@@ -23,7 +23,11 @@ export function phaseRange(phases, PHASES, totalPages) {
   if (!wins.length) return null;
   const from = Math.min(...wins.map((w) => w[0]));
   const to = wins.some((w) => w[1] == null) ? null : Math.max(...wins.map((w) => w[1]));
-  return windowRange([from, to], totalPages);
+  const range = windowRange([from, to], totalPages);
+  // A boundary page belongs to the EARLIER phase, so a phase that starts after 0 begins on the page after its boundary.
+  if (from > 0) range.min = Math.max(2, pageAt(from, totalPages) + 1);
+  if (range.max != null) range.max = Math.max(range.min, range.max);
+  return range;
 }
 
 // Expands the authoring fields into gate / exclude:
@@ -38,6 +42,10 @@ export function expandEvent(e, { PHASES, LOCATIONS }, totalPages) {
   const loc = e.location ? LOCATIONS[e.location] : null;
   const disc = e.discovers ? LOCATIONS[e.discovers] : null;
   const place = loc ?? disc;
+
+  // An unknown phase name is an authoring error (a stale 'mid', a typo). It must never silently become "eligible everywhere".
+  const unknown = [].concat(e.phase ?? []).filter((p) => !Object.hasOwn(PHASES ?? {}, p));
+  if (unknown.length) throw new Error(`Event '${e.id}' has unknown phase '${unknown.join("', '")}' (known: ${Object.keys(PHASES ?? {}).join(', ')}).`);
 
   const gate = { ...(e.gate ?? {}) };
   if (!gate.page) {

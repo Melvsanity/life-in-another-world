@@ -8,5 +8,5 @@
 //   );
 //
 // A location event needs no phase: its location's window is its page range.
-// A generic event gets its phase from the file it lives in: defineEvents({ phase: ['early', 'mid'], category: 'filler' }, [ … ]).
+// A generic event gets its phase from the file it lives in: defineEvents({ phase: ['early'], category: 'filler' }, [ … ]).
 export const defineEvents = (defaults, events) => events.map((e) => ({ ...defaults, ...e }));

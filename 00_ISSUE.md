@@ -10,3 +10,7 @@ The player's level cap and EXP progression curve need adjustment and balancing.
 - update the dev mode to match the new system
 
 - balance the point system
+- balance the reward system
+
+---
+

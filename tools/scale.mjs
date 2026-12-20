@@ -30,14 +30,13 @@ t('progressOf: scales with total_pages', near(progressOf({ ...base, current_page
 
 // ── getRewardMultiplier ──
 t('multiplier: early page', near(getRewardMultiplier(at(10), REWARD_SCALE, BLEND), REWARD_SCALE.early));
-t('multiplier: mid page', near(getRewardMultiplier(at(45), REWARD_SCALE, BLEND), REWARD_SCALE.mid));
 t('multiplier: late page', near(getRewardMultiplier(at(90), REWARD_SCALE, BLEND), REWARD_SCALE.late));
-t('multiplier: on a boundary it is the average of both phases', near(getRewardMultiplier(at(30), REWARD_SCALE, BLEND), (REWARD_SCALE.early + REWARD_SCALE.mid) / 2));
-t('multiplier: it rises gradually across the blend band', near(getRewardMultiplier(at(28), REWARD_SCALE, BLEND), REWARD_SCALE.early * 0.7 + REWARD_SCALE.mid * 0.3));
-t('multiplier: blend 0 is a hard edge', near(getRewardMultiplier(at(30), REWARD_SCALE, 0), REWARD_SCALE.mid));
+t('multiplier: on a boundary it is the average of both phases', near(getRewardMultiplier(at(50), REWARD_SCALE, BLEND), (REWARD_SCALE.early + REWARD_SCALE.late) / 2));
+t('multiplier: it rises gradually across the blend band', near(getRewardMultiplier(at(48), REWARD_SCALE, BLEND), REWARD_SCALE.early * 0.7 + REWARD_SCALE.late * 0.3));
+t('multiplier: blend 0 is a hard edge, and the boundary page is still early', near(getRewardMultiplier(at(50), REWARD_SCALE, 0), REWARD_SCALE.early) && near(getRewardMultiplier(at(51), REWARD_SCALE, 0), REWARD_SCALE.late));
 t('multiplier: no phases means 1', getRewardMultiplier({ ...base, active_campaign: { total_pages: 100 }, current_page: 50 }, REWARD_SCALE, BLEND) === 1);
 t('multiplier: a phase missing from the scale counts as 1', near(getRewardMultiplier(at(90), { early: 1 }, BLEND), 1));
-const w = phaseWeights(0.28, STORY.phases, BLEND);
+const w = phaseWeights(0.48, STORY.phases, BLEND);
 t('phase weights sum to 1', near(Object.values(w).reduce((a, b) => a + b, 0), 1));
 
 // ── scaleReward ──
@@ -55,14 +54,13 @@ const run = (page, outcome) => {
   return r.historyEntry;
 };
 t('tiered soul: early x1', run(10, { soul_delta: 10, tiered: ['soul_delta'] }).soul_delta === 10);
-t('tiered soul: mid x1.5', run(45, { soul_delta: 10, tiered: ['soul_delta'] }).soul_delta === 15);
-t('tiered soul: late x2', run(90, { soul_delta: 10, tiered: ['soul_delta'] }).soul_delta === 20);
-t('tiered penalty scales the same way', run(90, { soul_delta: -10, tiered: ['soul_delta'] }).soul_delta === -20);
+t('tiered soul: late scale', run(90, { soul_delta: 10, tiered: ['soul_delta'] }).soul_delta === scaleReward(10, REWARD_SCALE.late));
+t('tiered penalty scales the same way', run(90, { soul_delta: -10, tiered: ['soul_delta'] }).soul_delta === -scaleReward(10, REWARD_SCALE.late));
 t('a raw soul_delta never scales', run(90, { soul_delta: 10 }).soul_delta === 10);
-t('tiered exp scales', run(90, { exp: 2, tiered: ['exp'] }).exp_gained === 4 && run(10, { exp: 2, tiered: ['exp'] }).exp_gained === 2);
+t('tiered exp scales', run(90, { exp: 2, tiered: ['exp'] }).exp_gained === scaleReward(2, REWARD_SCALE.late) && run(10, { exp: 2, tiered: ['exp'] }).exp_gained === 2);
 t('a raw exp never scales', run(90, { exp: 2 }).exp_gained === 2);
 const mixed = run(90, { soul_delta: 10, exp: 2, tiered: ['soul_delta'] });
-t('only the listed field scales', mixed.soul_delta === 20 && mixed.exp_gained === 2);
+t('only the listed field scales', mixed.soul_delta === scaleReward(10, REWARD_SCALE.late) && mixed.exp_gained === 2);
 t('gold never scales', run(90, { gold_delta: 10, tiered: ['soul_delta'] }).gold_delta === 10);
 t('a cost never scales', (() => {
   const event = { id: 're_cost', type: 'random_event', title: 's', text: '', answered: false, choices: [{ label: 'x', cost: { soul: 5 }, outcome: {} }] };
@@ -71,11 +69,10 @@ t('a cost never scales', (() => {
 
 // ── Tiered gold ──
 t('tiered gold: early x1', run(10, { gold_delta: 30, tiered: ['gold_delta'] }).gold_delta === 30);
-t('tiered gold: mid x1.5', run(45, { gold_delta: 30, tiered: ['gold_delta'] }).gold_delta === 45);
-t('tiered gold: late x2', run(90, { gold_delta: 30, tiered: ['gold_delta'] }).gold_delta === 60);
-t('a tiered gold penalty scales too', run(90, { gold_delta: -10, tiered: ['gold_delta'] }).gold_delta === -20);
+t('tiered gold: late scale', run(90, { gold_delta: 30, tiered: ['gold_delta'] }).gold_delta === scaleReward(30, REWARD_SCALE.late));
+t('a tiered gold penalty scales too', run(90, { gold_delta: -10, tiered: ['gold_delta'] }).gold_delta === -scaleReward(10, REWARD_SCALE.late));
 t('a raw gold_delta still never scales', run(90, { gold_delta: 30 }).gold_delta === 30);
-t('gold scaling does not touch Soul or EXP', (() => { const h = run(90, { gold_delta: 30, soul_delta: 10, exp: 2, tiered: ['gold_delta'] }); return h.gold_delta === 60 && h.soul_delta === 10 && h.exp_gained === 2; })());
+t('gold scaling does not touch Soul or EXP', (() => { const h = run(90, { gold_delta: 30, soul_delta: 10, exp: 2, tiered: ['gold_delta'] }); return h.gold_delta === scaleReward(30, REWARD_SCALE.late) && h.soul_delta === 10 && h.exp_gained === 2; })());
 
 // ── Global events must scale ──
 const globalEv = (outcome, extra = {}, evExtra = {}) => ({ id: 'g1', category: 'filler', ...evExtra, choices: [{ label: 'x', ...extra, outcome }] });

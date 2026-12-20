@@ -160,23 +160,22 @@ t('a truly empty pool uses poolEmptyEvent', getRandomEventOnly(st(camp([])), PC,
 // 10. Phase shares and blending
 const PH = STORY.phases;
 t('phaseWeights: early page', JSON.stringify(phaseWeights(0.1, PH, 0.1)) === '{"early":1}');
-t('phaseWeights: mid page', JSON.stringify(phaseWeights(0.45, PH, 0.1)) === '{"mid":1}');
 t('phaseWeights: late page', JSON.stringify(phaseWeights(0.8, PH, 0.1)) === '{"late":1}');
-const halfway = phaseWeights(0.3, PH, 0.1);
-t('phaseWeights: the boundary blends both phases evenly', near(halfway.early, 0.5) && near(halfway.mid, 0.5));
-const nearEdge = phaseWeights(0.29, PH, 0.1);
-t('phaseWeights: the blend is gradual', near(nearEdge.early, 0.6) && near(nearEdge.mid, 0.4));
-t('phaseWeights: blend 0 is a hard edge', JSON.stringify(phaseWeights(0.3, PH, 0)) === '{"mid":1}');
+const halfway = phaseWeights(0.5, PH, 0.1);
+t('phaseWeights: the boundary blends both phases evenly', near(halfway.early, 0.5) && near(halfway.late, 0.5));
+const nearEdge = phaseWeights(0.49, PH, 0.1);
+t('phaseWeights: the blend is gradual', near(nearEdge.early, 0.6) && near(nearEdge.late, 0.4));
+t('phaseWeights: blend 0 is a hard edge (boundary is early)', JSON.stringify(phaseWeights(0.5, PH, 0)) === '{"early":1}' && JSON.stringify(phaseWeights(0.51, PH, 0)) === '{"late":1}');
 t('phaseWeights: no phases gives no weights', Object.keys(phaseWeights(0.5, null, 0.1)).length === 0);
 
 const sharesAt = (page) => sharesFor(st(camp([]), { current_page: page }), PC);
-t('shares inside a phase are that phase\'s shares', near(sharesAt(10).filler, PC.phaseShares.early.filler) && near(sharesAt(45).danger, PC.phaseShares.mid.danger));
-t('shares on a boundary page are the average of both phases', near(sharesAt(30).filler, (PC.phaseShares.early.filler + PC.phaseShares.mid.filler) / 2));
+t('shares inside a phase are that phase\'s shares', near(sharesAt(10).filler, PC.phaseShares.early.filler) && near(sharesAt(75).danger, PC.phaseShares.late.danger));
+t('shares on a boundary page are the average of both phases', near(sharesAt(50).filler, (PC.phaseShares.early.filler + PC.phaseShares.late.filler) / 2));
 t('danger share is higher late than early', sharesAt(90).danger > sharesAt(10).danger);
 t('past total_pages stays in the last phase', near(sharesAt(STORY.total_pages + 12).danger, PC.phaseShares.late.danger));
 t('discovery has no share (it has its own lane)', !('discovery' in sharesAt(10)));
-const scaled = sharesFor(st({ ...camp([]), total_pages: 200 }, { current_page: 60 }), PC);
-t('phases scale with total_pages (page 60 of 200 is a boundary-blend, not early)', near(scaled.filler, (PC.phaseShares.early.filler + PC.phaseShares.mid.filler) / 2));
+const scaled = sharesFor(st({ ...camp([]), total_pages: 200 }, { current_page: 100 }), PC);
+t('phases scale with total_pages (page 100 of 200 is the boundary blend, not early)', near(scaled.filler, (PC.phaseShares.early.filler + PC.phaseShares.late.filler) / 2));
 
 // 11. Lanes: rollLane
 t('rollLane: an empty list returns null', rollLane([], () => 1, () => 0) === null);
@@ -299,7 +298,7 @@ t('batch: the limit is configurable', !idsOf(getEligibleTales(s5({ chain_batch: 
 
 // Equal selection probability: three eligible tale events (one standalone + two continuations) are drawn evenly
 const eqState = st(chainCamp(2, 2), { current_page: 50, world_flags: ['c1_1_done', 'c2_1_done'], chains: { c1_1: ACTIVE(40), c2_1: ACTIVE(42) }, chain_batch: ['c1_1', 'c2_1'] });
-const only = { ...PC, phaseShares: { default: { tale: 100 }, early: { tale: 100 }, mid: { tale: 100 }, late: { tale: 100 } } }; // tale bucket only, so we sample the tale pick itself
+const only = { ...PC, phaseShares: { default: { tale: 100 }, early: { tale: 100 }, late: { tale: 100 } } }; // tale bucket only, so we sample the tale pick itself
 const counts = {};
 for (let i = 0; i < 3000; i++) { const id = getWeightedPoolEvent({ ...eqState, active_campaign: { ...eqState.active_campaign, random_events: [] } }, only, FB).event.id; counts[id] = (counts[id] ?? 0) + 1; }
 t('equal chance: standalone and both chains are drawn evenly', ['tale_solo', 'c1_2', 'c2_2'].every((id) => counts[id] / 3000 > 0.28 && counts[id] / 3000 < 0.39));

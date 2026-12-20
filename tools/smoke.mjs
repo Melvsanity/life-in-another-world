@@ -61,7 +61,7 @@ const PHASE_ORDER = Object.entries(STORY.phases ?? {}).sort((a, b) => a[1][0] - 
 const phaseOf = (state) => {
   const p = progressOf(state);
   let name = PHASE_ORDER[0]?.[0] ?? 'all';
-  PHASE_ORDER.forEach(([id, win]) => { if (p >= win[0]) name = id; });
+  PHASE_ORDER.forEach(([id, win], i) => { if (i === 0 || p > win[0]) name = id; });
   return name;
 };
 
