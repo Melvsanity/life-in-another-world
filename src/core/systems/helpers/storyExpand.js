@@ -105,3 +105,14 @@ export function resolveTiers(e, tiers) {
     ...(Array.isArray(e.nodes) ? { nodes: e.nodes.map((n) => (n.choices ? { ...n, choices: n.choices.map((c) => resolveChoice(c, tiers)) } : n)) } : {}),
   };
 }
+
+// Marks chained tales for the engine. A tale with `chain_head` is a member of that chain; the tale the members point at is
+// the chain's entry. Authors only write `chain_head` (members) and `chain_end: true` (the final event). Idempotent; never mutates.
+export function stampChains(tales) {
+  const heads = new Set((tales ?? []).filter((t) => t.chain_head).map((t) => t.chain_head));
+  return (tales ?? []).map((t) => {
+    if (t.chain_head) return { ...t, chain_id: t.chain_head };
+    if (heads.has(t.id)) return { ...t, chain_id: t.id, chain_entry: true };
+    return t;
+  });
+}

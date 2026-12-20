@@ -17,8 +17,8 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
 const base = {
   ...createRunState(), active_campaign: STORY, difficulty: 1, player_name: 'T', host_name: 'H', gems: 0,
-  leaderboard: [], seen_endings: [], seen_random_events: [], seen_tales: [], cg_collection: { unlocked: [], seen_this_run: [] },
-  lifetime: INITIAL_LIFETIME, playthroughs_completed: 0, gold: 50, soul_essence: 50, purchased_arcs: [], purchased_tales: [],
+  leaderboard: [], seen_endings: [], seen_random_events: [], seen_tales: [],
+  lifetime: INITIAL_LIFETIME, playthroughs_completed: 0, gold: 50, soul_essence: 50, purchased_tales: [],
 };
 const BLEND = PACING_CONFIG.phaseBlend;
 const at = (page) => ({ ...base, current_page: page });
@@ -93,7 +93,7 @@ const marked = STORY.random_events.some((e) => (e.choices ?? []).some((c) => c.o
 t('story_builder marks tiered outcomes in real content', marked);
 const outcomesOf = (e) => [...(e.choices ?? []), ...(e.nodes ?? []).flatMap((n) => n.choices ?? [])]
   .flatMap((c) => [c.outcome, c.on_success, c.on_failure].filter(Boolean));
-const allContent = [...STORY.intros, ...STORY.checkpoints, ...STORY.random_events, ...STORY.tales, ...STORY.arcs.flatMap((a) => a.chapter_content ?? [])];
+const allContent = [...STORY.intros, ...STORY.checkpoints, ...STORY.random_events, ...STORY.tales];
 const stringsLeft = allContent.some((e) => outcomesOf(e).some((o) => ['exp', 'soul_delta', 'gold_delta'].some((k) => typeof o[k] === 'string')));
 t('no tier names are left unresolved in any content', !stringsLeft);
 

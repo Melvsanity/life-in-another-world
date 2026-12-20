@@ -1,6 +1,6 @@
 // src/core/config/game_config.js
 export const GAME_CONFIG = {
-  saveKey: 'merchant-life-v2-save',
+  saveKey: 'life_in_another_world',
   app: {
     titleLines: ['Life in', 'Another World'],
     title: 'Life in Another World',

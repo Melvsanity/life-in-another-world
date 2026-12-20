@@ -9,6 +9,7 @@ export const TALE_ROOKIE_1 = {
   chain_title: 'The Rookie Adventurer', // shown in the Anthology instead of the Act I title
   act: 1,
   price: 40,
+  gate: { page: { min: 2, max: 90 } }, // a chain entry must stop being eligible by 90% of the run (PACING_CONFIG.chainEntryLimit)
   exclude: { flags: [{ flag: 'rookie_1_done' }] },
   nodes: [
     {
@@ -85,6 +86,7 @@ export const TALE_ROOKIE_2 = {
 export const TALE_ROOKIE_3 = {
   id: 'tale_rookie_3', title: 'Her First Real Quest', icon: '🗡️',
   chain_head: 'tale_rookie_1', act: 3,
+  chain_end: true, // reaching this event concludes the chain
   gate: { flags: [{ flag: 'rookie_2_done' }] },
   exclude: { flags: [{ flag: 'rookie_3_done' }] },
   nodes: [

@@ -8,7 +8,7 @@ import { INTROS, CHECKPOINTS, ENDPOINT } from './story/main_story';
 import { LOCATIONS, PHASES, WORLD } from './story/world';
 import { ENDINGS, EPILOGUES, FAILURE_ENDINGS } from './endings';
 import { validateStory } from '../core/systems/helpers/storyValidation';
-import { expandEvent, resolveTiers } from '../core/systems/helpers/storyExpand';
+import { expandEvent, resolveTiers, stampChains } from '../core/systems/helpers/storyExpand';
 import { REWARD_TIERS } from '../core/config/engine_defaults';
 import { EVENT_TYPE } from '../core/data/constants';
 
@@ -39,11 +39,11 @@ export const MERCHANT_STORY = {
     ENDPOINT,
   ].map((p) => ({ ...tiers(p), type: p.beat_type })),
   random_events: RANDOM_EVENTS.map((e) => ({ ...prep(e), type: EVENT_TYPE.RANDOM })),
-  tales: TALES.map((t) => ({
+  tales: stampChains(TALES.map((t) => ({
     icon: '📖', ...prep(t),
     ...(t.chain_head && headFree.has(t.chain_head) ? { owned_by_default: true } : {}),
     type: EVENT_TYPE.TALE,
-  })),
+  }))),
   endings: ENDINGS,
   epilogues: EPILOGUES,
   failure_endings: FAILURE_ENDINGS,

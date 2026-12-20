@@ -14,8 +14,10 @@ import { rollStartingResources } from '../src/core/systems/helpers/playerGen';
 import { advancePage } from '../src/core/systems/pageAdvancer';
 import { advanceEngine } from '../src/core/systems/gameEngine';
 import { processChoice } from '../src/core/systems/choiceProcessor';
+import { onTalePageEnd, rollTaleCooldown, auditChains } from '../src/core/systems/taleTracker';
+import { stampChains } from '../src/core/systems/helpers/storyExpand';
 import {
-  checkCheckpoint, getWeightedPoolEvent, getRandomEventOnly, resolveNextEvent, pickByShare, pickScoped,
+  checkCheckpoint, getWeightedPoolEvent, getRandomEventOnly, resolveNextEvent, getEligibleTales, pickByShare, pickScoped,
   sharesFor, rollLane, discoveryChance, pickDiscoveryLane,
 } from '../src/core/systems/eventScheduler';
 import { phaseWeights } from '../src/core/systems/helpers/progressHelpers';
@@ -142,23 +144,18 @@ t('every category with eligible events gets drawn', ['danger', 'filler', 'rumor'
 const nocat = st(camp([{ id: 'u1', type: 'random_event', title: 'u', choices: [{ label: 'ok', outcome: {} }] }]));
 t('an event with no category is treated as filler', getWeightedPoolEvent(nocat, PC, FB).event.id === 'u1');
 
-const afterTale = st(camp([rnd('x1', 'filler')], [tl('tale_x')]), { pacing: { consecutive_random_events: 0, consecutive_tales: 1 } });
+const coolTale = st(camp([rnd('x1', 'filler')], [tl('tale_x')]), { current_page: 52, tale_cooldown_until: 55 });
 let sawTale = false;
-for (let i = 0; i < 300; i++) if (getWeightedPoolEvent(afterTale, PC, FB).event.type === 'tale') sawTale = true;
-t('no tale right after a tale', !sawTale);
-const freeTale = st(camp([rnd('x1', 'filler')], [tl('tale_x')]), { pacing: { consecutive_random_events: 0, consecutive_tales: 0 } });
+for (let i = 0; i < 300; i++) if (getWeightedPoolEvent(coolTale, PC, FB).event.type === 'tale') sawTale = true;
+t('no tale while the Tale cooldown runs', !sawTale);
+const freeTale = st(camp([rnd('x1', 'filler')], [tl('tale_x')]), { current_page: 55, tale_cooldown_until: 55 });
 sawTale = false;
 for (let i = 0; i < 300; i++) if (getWeightedPoolEvent(freeTale, PC, FB).event.type === 'tale') sawTale = true;
-t('a tale can appear when the last page was not a tale', sawTale);
+t('a tale can appear once the cooldown is over', sawTale);
 
 const cool = st(camp([rnd('c1', 'filler')]), { random_event_cooldowns: { c1: 9 } });
 t('a cooled-down pool relaxes cooldowns before giving up', getRandomEventOnly(cool, PC, FB).id === 'c1');
 t('a truly empty pool uses poolEmptyEvent', getRandomEventOnly(st(camp([])), PC, FB).id === FB.poolEmptyEvent.id);
-
-const forced = st(camp([rnd('x1', 'filler')], [tl('tale_x')]), { pacing: { consecutive_random_events: PC.maxConsecutiveRandom, consecutive_tales: 0 }, event_history: [hist(introId)] });
-let forcedAlways = true;
-for (let i = 0; i < 50; i++) if (resolveNextEvent(forced, PC, FB).event.id !== 'tale_x') forcedAlways = false;
-t('a long run of random events forces the tale every time', forcedAlways);
 
 // 10. Phase shares and blending
 const PH = STORY.phases;
@@ -216,6 +213,140 @@ t('discovery never joins the share roll', !leakedDisc);
 let gotDisc = false;
 for (let i = 0; i < 400; i++) if (getWeightedPoolEvent(st(camp([disc('d1'), rnd('f1', 'filler')]), { current_page: 40 }), PC, FB).event.id === 'd1') gotDisc = true;
 t('discovery appears through its lane', gotDisc);
+
+// 13. Tale cooldown
+t('cooldown roll: lowest value', rollTaleCooldown({ taleCooldown: { min: 3, max: 5 } }, () => 0) === 3);
+t('cooldown roll: highest value', rollTaleCooldown({ taleCooldown: { min: 3, max: 5 } }, () => 0.999) === 5);
+t('cooldown roll: min = max is a fixed gap', rollTaleCooldown({ taleCooldown: { min: 4, max: 4 } }, () => 0.5) === 4);
+let rollOk = true;
+for (let i = 0; i < 300; i++) { const v = rollTaleCooldown({ taleCooldown: { min: 3, max: 5 } }); if (v < 3 || v > 5 || !Number.isInteger(v)) rollOk = false; }
+t('cooldown roll: always a whole number inside [min, max]', rollOk);
+
+const PCfix = { ...PC, taleCooldown: { min: 4, max: 4 } };
+const taleEnd = st(camp([], [tl('tale_x')]), { current_page: 30, current_event: ev('tale', 'tale_x'), event_history: [hist('tale_x')] });
+t('leaving a Tale page starts the cooldown', advancePage(taleEnd, PCfix, FB).updates.tale_cooldown_until === 34);
+t('leaving a random-event page does not', advancePage({ ...taleEnd, current_event: ev('random_event', 're_x'), event_history: [hist('re_x')] }, PCfix, FB).updates.tale_cooldown_until === undefined);
+const idle = { ...taleEnd, current_event: null };
+t('no tale is eligible before the cooldown ends', getEligibleTales({ ...idle, current_page: 33, tale_cooldown_until: 34 }, PC).length === 0);
+t('tales are eligible again when it ends (it does not force one)', getEligibleTales({ ...idle, current_page: 34, tale_cooldown_until: 34 }, PC).length === 1);
+let neverForced = true;
+for (let i = 0; i < 200; i++) if (resolveNextEvent(st(camp([rnd('x1', 'filler')], [tl('tale_x')]), { current_page: 40, tale_cooldown_until: 40 }), PC, FB).event.type !== 'tale') { neverForced = false; break; }
+t('after the cooldown a tale is only a candidate: random events still appear', !neverForced);
+
+// 14. Chained tales
+const ACTIVE = (p) => ({ status: 'active', started_page: p, last_page: p, ended_page: null });
+const DONE = (p) => ({ status: 'done', started_page: 10, last_page: p, ended_page: p });
+// chain `cN_1` = entry + (acts - 1) members; each member is gated on the previous act's flag; the last is chain_end
+const mkChain = (n, acts = 2) => {
+  const out = [tl(`c${n}_1`)];
+  out[0] = { ...out[0], gate: { page: { min: 2, max: 90 } }, exclude: { flags: [{ flag: `c${n}_1_done` }] } };
+  for (let a = 2; a <= acts; a++) {
+    out.push({ ...tl(`c${n}_${a}`), chain_head: `c${n}_1`, gate: { flags: [{ flag: `c${n}_${a - 1}_done` }] },
+      exclude: { flags: [{ flag: `c${n}_${a}_done` }] }, ...(a === acts ? { chain_end: true } : {}) });
+  }
+  return out;
+};
+const chainCamp = (n, acts = 2) => camp([rnd('f1', 'filler')], stampChains([...Array.from({ length: n }, (_, i) => mkChain(i + 1, acts)).flat(), tl('tale_solo')]));
+const cc = (n, acts, extra = {}) => st(chainCamp(n, acts), { current_page: 50, ...extra });
+const idsOf = (list) => list.map((x) => x.id);
+
+const stamped = stampChains(mkChain(1, 3));
+t('stampChains: the entry is marked', stamped[0].chain_id === 'c1_1' && stamped[0].chain_entry === true);
+t('stampChains: members get the chain id and are not entries', stamped[1].chain_id === 'c1_1' && !stamped[1].chain_entry);
+t('stampChains: a standalone tale is untouched', stampChains([tl('s')])[0].chain_id === undefined);
+const srcT = mkChain(1, 2); stampChains(srcT);
+t('stampChains does not mutate its input', srcT[0].chain_id === undefined);
+
+let e0 = idsOf(getEligibleTales(cc(2, 3), PC));
+t('standalone tales and chain entries are eligible', e0.includes('tale_solo') && e0.includes('c1_1') && e0.includes('c2_1'));
+t('a continuation is not eligible before its chain started, even with its flag', !idsOf(getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'] }), PC)).includes('c1_2'));
+e0 = idsOf(getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'], chains: { c1_1: ACTIVE(40) }, chain_batch: ['c1_1'] }), PC));
+t('an active chain offers its continuation once its gate is met', e0.includes('c1_2'));
+t('a started chain cannot start again', !e0.includes('c1_1'));
+t('a continuation whose gate is not met is not offered', !idsOf(getEligibleTales(cc(2, 3, { world_flags: [], chains: { c1_1: ACTIVE(40) }, chain_batch: ['c1_1'] }), PC)).includes('c1_2'));
+t('a done chain offers no more continuations', !idsOf(getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'], chains: { c1_1: DONE(45) }, chain_batch: ['c1_1'] }), PC)).includes('c1_2'));
+t('a failed chain offers no more continuations', !idsOf(getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'], chains: { c1_1: { ...ACTIVE(40), status: 'failed' } }, chain_batch: ['c1_1'] }), PC)).includes('c1_2'));
+t('a continuation can play during an unrelated cooldown only after it ends', getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'], chains: { c1_1: ACTIVE(40) }, tale_cooldown_until: 60 }), PC).length === 0);
+
+// Starting, progressing and concluding a chain
+const s5 = (extra = {}) => st(chainCamp(6, 2), { current_page: 40, ...extra });
+let u = onTalePageEnd(s5(), 'c1_1', PC);
+t('an entry starts its chain and joins the batch', u.chains.c1_1.status === 'active' && u.chains.c1_1.started_page === 40 && JSON.stringify(u.chain_batch) === '["c1_1"]');
+u = onTalePageEnd(st(chainCamp(1, 3), { current_page: 40, chains: { c1_1: ACTIVE(30) }, chain_batch: ['c1_1'] }), 'c1_2', PC);
+t('a middle act keeps the chain active and refreshes last_page', u.chains.c1_1.status === 'active' && u.chains.c1_1.last_page === 40);
+u = onTalePageEnd(s5({ chains: { c1_1: ACTIVE(30) }, chain_batch: ['c1_1'] }), 'c1_2', PC);
+t('the chain_end event concludes the chain', u.chains.c1_1.status === 'done' && u.chains.c1_1.ended_page === 40);
+t('a standalone tale records nothing', Object.keys(onTalePageEnd(s5(), 'tale_solo', PC)).length === 0);
+t('a standalone tale never joins the batch', !('chain_batch' in onTalePageEnd(s5(), 'tale_solo', PC)));
+t('an unrelated continuation of a chain that is not active records nothing', Object.keys(onTalePageEnd(s5(), 'c1_2', PC)).length === 0);
+
+// Batch: counts chains TRIGGERED; resets only when full and everything in it has concluded
+const ids5 = ['c1_1', 'c2_1', 'c3_1', 'c4_1', 'c5_1'];
+let bs = s5({ chain_batch: ids5, chains: { c1_1: DONE(20), c2_1: DONE(25), c3_1: ACTIVE(30), c4_1: ACTIVE(32), c5_1: ACTIVE(35) } });
+t('batch: a sixth entry is blocked while the batch is full', !idsOf(getEligibleTales(bs, PC)).includes('c6_1'));
+bs = { ...bs, ...onTalePageEnd(bs, 'c3_2', PC) };
+t('batch: two done and one more just concluded does not reset it', bs.chain_batch.length === 5 && !idsOf(getEligibleTales(bs, PC)).includes('c6_1'));
+bs = { ...bs, ...onTalePageEnd(bs, 'c4_2', PC) };
+t('batch: it stays full while one chain is still active', bs.chain_batch.length === 5 && !idsOf(getEligibleTales(bs, PC)).includes('c6_1'));
+bs = { ...bs, ...onTalePageEnd(bs, 'c5_2', PC) };
+t('batch: it resets once all five have concluded', bs.chain_batch.length === 0);
+t('batch: a new entry is eligible right after the reset (subject to the cooldown)', idsOf(getEligibleTales(bs, PC)).includes('c6_1'));
+t('batch: it is blocked again only by the cooldown, not by the batch', getEligibleTales({ ...bs, tale_cooldown_until: 99 }, PC).length === 0);
+u = onTalePageEnd(s5({ chain_batch: ['c1_1'], chains: { c1_1: ACTIVE(30) } }), 'c1_2', PC);
+t('batch: below the limit it keeps counting after its chain concludes', u.chains.c1_1.status === 'done' && u.chain_batch.length === 1);
+t('batch: the limit is configurable', !idsOf(getEligibleTales(s5({ chain_batch: ['c1_1'], chains: { c1_1: DONE(20) } }), { ...PC, maxChainBatch: 1 })).includes('c2_1')
+  && idsOf(getEligibleTales(s5({ chain_batch: ['c1_1'], chains: { c1_1: DONE(20) } }), { ...PC, maxChainBatch: 2 })).includes('c2_1'));
+
+// Equal selection probability: three eligible tale events (one standalone + two continuations) are drawn evenly
+const eqState = st(chainCamp(2, 2), { current_page: 50, world_flags: ['c1_1_done', 'c2_1_done'], chains: { c1_1: ACTIVE(40), c2_1: ACTIVE(42) }, chain_batch: ['c1_1', 'c2_1'] });
+const only = { ...PC, phaseShares: { default: { tale: 100 }, early: { tale: 100 }, mid: { tale: 100 }, late: { tale: 100 } } }; // tale bucket only, so we sample the tale pick itself
+const counts = {};
+for (let i = 0; i < 3000; i++) { const id = getWeightedPoolEvent({ ...eqState, active_campaign: { ...eqState.active_campaign, random_events: [] } }, only, FB).event.id; counts[id] = (counts[id] ?? 0) + 1; }
+t('equal chance: standalone and both chains are drawn evenly', ['tale_solo', 'c1_2', 'c2_2'].every((id) => counts[id] / 3000 > 0.28 && counts[id] / 3000 < 0.39));
+
+// The run extends until chains conclude
+const wait = { ...late, current_page: STORY.total_pages + 25, chains: { c1_1: ACTIVE(60) } };
+t('the endpoint waits for an active chain, even far past the baseline page', checkCheckpoint(wait) === null);
+t('while it waits the scheduler keeps producing events', resolveNextEvent(wait, PC, FB).event.type !== 'main_endpoint');
+t('the endpoint is due once the chain is done', checkCheckpoint({ ...wait, chains: { c1_1: DONE(70) } })?.id === endpointPhase.id);
+t('a failed chain does not hold the endpoint', checkCheckpoint({ ...wait, chains: { c1_1: { ...ACTIVE(60), status: 'failed' } } })?.id === endpointPhase.id);
+t('a chain that never started does not hold the endpoint', checkCheckpoint({ ...wait, chains: {} })?.id === endpointPhase.id);
+t('a checkpoint before the endpoint is not held by chains', checkCheckpoint({ ...base, run_phases: phases, current_page: 60, chains: { c1_1: ACTIVE(50) }, event_history: [hist(introId)] })?.id === phases[1].id);
+t('soul depletion still ends a run that has an open chain', advancePage({ ...base, soul_essence: 0, soul_zero_warning: true, current_page: 130, chains: { c1_1: ACTIVE(60) },
+  current_event: ev('random_event', 're_x'), event_history: [hist('re_x')] }, PC, FB).outcome === 'game_over');
+
+// Runtime safeguard: a broken chain is closed and reported, never silently dropped
+const quiet = (fn) => { const orig = console.error; const calls = []; console.error = (...a) => calls.push(a.join(' ')); try { return [fn(), calls]; } finally { console.error = orig; } };
+const broken = st(chainCamp(1, 3), { current_page: 60, chains: { c1_1: ACTIVE(30) }, chain_batch: ['c1_1'], world_flags: ['c1_1_done', 'c1_2_done', 'c1_3_done'], event_history: [hist('c1_1'), hist('c1_2')] });
+const au = auditChains(broken, PC);
+t('audit: a chain with nothing left to play is failed with a reason', au.patch?.chains.c1_1.status === 'failed' && au.patch.chains.c1_1.fail_reason === 'no_remaining_events' && au.errors.length === 1);
+t('audit: the error names the chain', au.errors[0].includes("'c1_1'"));
+t('audit: a healthy chain is left alone', auditChains(st(chainCamp(1, 3), { current_page: 60, chains: { c1_1: ACTIVE(55) }, world_flags: ['c1_1_done'], event_history: [hist('c1_1')] }), PC).patch === null);
+// blocked = no remaining event has its gate met (here act 2 needs c1_1_done, which is never set)
+const blocked = (page, since) => st(chainCamp(1, 3), { current_page: page, chains: { c1_1: { ...ACTIVE(10), ...(since != null ? { blocked_since: since } : {}) } }, world_flags: [], event_history: [hist('c1_1')] });
+t('audit: the first page a chain is blocked is only recorded', (() => { const p = auditChains(blocked(40), PC).patch; return p.chains.c1_1.status === 'active' && p.chains.c1_1.blocked_since === 40; })());
+t('audit: blocked for longer than the limit is failed', auditChains(blocked(10 + PC.chainStallPages + 1, 10), PC).patch?.chains.c1_1.fail_reason === 'blocked');
+t('audit: blocked up to the limit is still waiting', auditChains(blocked(10 + PC.chainStallPages, 10), PC).patch === null);
+t('audit: a chain that is only waiting for the roll is never closed, however long it takes', (() => {
+  const ready = st(chainCamp(1, 3), { current_page: 400, chains: { c1_1: ACTIVE(10) }, world_flags: ['c1_1_done'], event_history: [hist('c1_1')] });
+  return auditChains(ready, PC).patch === null;
+})());
+t('audit: becoming ready again clears the blocked mark', (() => {
+  const back = st(chainCamp(1, 3), { current_page: 60, chains: { c1_1: { ...ACTIVE(10), blocked_since: 50 } }, world_flags: ['c1_1_done'], event_history: [hist('c1_1')] });
+  return auditChains(back, PC).patch.chains.c1_1.blocked_since === null;
+})());
+t('audit: a window that has not opened yet is not a block', (() => {
+  const camp2 = chainCamp(1, 3); camp2.tales = camp2.tales.map((x) => (x.id === 'c1_2' ? { ...x, gate: { ...x.gate, page: { min: 80 } } } : x));
+  const early = st(camp2, { current_page: 60, chains: { c1_1: { ...ACTIVE(10), blocked_since: 5 } }, world_flags: [], event_history: [hist('c1_1')] });
+  return auditChains(early, PC).patch?.chains.c1_1.status !== 'failed';
+})());
+t('audit: a failed chain frees a full batch once everything in it concluded', (() => {
+  const full = st(chainCamp(1, 3), { current_page: 60, chains: { c1_1: ACTIVE(30) }, chain_batch: ['c1_1', 'x2', 'x3', 'x4', 'x5'], world_flags: ['c1_1_done', 'c1_2_done', 'c1_3_done'], event_history: [hist('c1_1'), hist('c1_2')] });
+  const stateWithDone = { ...full, chains: { ...full.chains, x2: DONE(20), x3: DONE(20), x4: DONE(20), x5: DONE(20) } };
+  return auditChains(stateWithDone, PC).patch.chain_batch.length === 0;
+})());
+const [eng, errs] = quiet(() => advanceEngine({ ...late, chains: { c1_1: ACTIVE(10) } }, PC, FB));
+t('engine: closes a broken chain, reports it, and the endpoint can fire', eng.chains.c1_1.status === 'failed' && errs.length === 1 && eng.current_event.id === endpointPhase.id);
 
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

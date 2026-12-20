@@ -11,6 +11,7 @@
 //    The Endpoint page never game-overs; the ending is chosen from gold/soul.
 import { findNodeSource, flattenNode } from './helpers/eventHelpers';
 import { buildVars, interpolateText } from './helpers/textHelpers';
+import { onTalePageEnd, rollTaleCooldown } from './taleTracker';
 import { findBestMatch, findAllMatches } from './endingMatcher';
 import { makeLeaderboardEntry } from './queries/leaderboardQueries';
 import { addFinishedRun, sumRunGains } from './helpers/lifetimeHelpers';
@@ -108,16 +109,18 @@ export function advancePage(state, pc, fallback) {
   const cooldowns = { ...state.random_event_cooldowns };
   if (isRandom && prevId) cooldowns[prevId] = state.current_page;
 
+  // Leaving a Tale page: start the Tale cooldown and update chain state (an entry starts its chain, chain_end concludes it).
+  const taleUpdates = isTale
+    ? { tale_cooldown_until: state.current_page + rollTaleCooldown(pc), ...onTalePageEnd(state, prevId, pc) }
+    : {};
+
   return {
     outcome: 'continue',
     updates: {
       current_page: newPage, current_event: null, pending_roll_result: null, current_page_history: [],
       soul_zero_warning: soulWarning,
-      pacing: {
-        consecutive_random_events: isRandom ? state.pacing.consecutive_random_events + 1 : 0,
-        consecutive_tales: isTale ? state.pacing.consecutive_tales + 1 : 0,
-      },
       random_event_cooldowns: cooldowns,
+      ...taleUpdates,
     },
   };
 }

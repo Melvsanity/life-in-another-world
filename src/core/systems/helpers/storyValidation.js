@@ -1,7 +1,7 @@
 // src/core/systems/helpers/storyValidation.js
 // Dev-only authoring checks. Warns, never throws.
 import { CHECKPOINT_TYPES, GAME_OVER_REASON, EVENT_CATEGORY, EVENT_CATEGORIES } from '../../data/constants';
-import { DC_MODIFIERS } from '../../config/engine_defaults';
+import { DC_MODIFIERS, PACING_CONFIG } from '../../config/engine_defaults';
 import { flattenFlagUnlocks } from './flagHelpers';
 import { phaseRange } from './storyExpand';
 
@@ -112,6 +112,56 @@ export function validateStory(story, world = null) {
   // Tales can repeat within a run unless they exclude themselves with a flag they set.
   tales.filter((t) => !t.stub && !t.repeatable && !excludeFlags(t).length).forEach((t) => {
     w(`Tale '${t.id}' has no exclude flag, so it can repeat within a run. Add one (and set it in an outcome), or write repeatable: true.`);
+  });
+
+  // ── Chained tales: entry window, conclusion marker, reachable continuations ──
+  // Chain ids are stamped by the builder (storyExpand.stampChains). Reachability is optimistic (it assumes every outcome of
+  // an event may fire), so it only reports continuations and conclusions that can NEVER be reached. If a chain still gets
+  // stuck at runtime, taleTracker.auditChains closes it as failed and reports it.
+  const entryLimit = Math.floor(total * PACING_CONFIG.chainEntryLimit);
+  const flagsOf = (e) => outcomesOf(e).flatMap(flagsSetBy);
+  const gateOk = (entries, mine, other) => (entries ?? []).every((g) => {
+    const has = (f) => mine.has(f) || other.has(f);
+    return g.or ? g.or.some(has) : g.and ? g.and.every(has) : has(g.flag);
+  });
+  [...new Set(tales.filter((t) => t.chain_id).map((t) => t.chain_id))].forEach((cid) => {
+    const inChain = tales.filter((t) => t.chain_id === cid);
+    const entry = inChain.find((t) => t.chain_entry);
+    if (!entry) return; // a missing head is reported above
+    const rest = inChain.filter((t) => t !== entry);
+
+    const max = entry.gate?.page?.max;
+    if (max == null || max > entryLimit) {
+      w(`Chain '${cid}': the entry '${entry.id}' must stop being eligible by page ${entryLimit} (${Math.round(PACING_CONFIG.chainEntryLimit * 100)}% of the run). Set gate.page.max.`);
+    }
+    if (entry.repeatable) w(`Chain '${cid}': the entry '${entry.id}' is repeatable, but a chain can only start once.`);
+    if (entry.chain_end) w(`Chain '${cid}': the entry '${entry.id}' is marked chain_end but has continuations.`);
+    const enders = rest.filter((t) => t.chain_end);
+    if (!enders.length) w(`Chain '${cid}' has no chain_end event, so it could never conclude (and the run would wait for it).`);
+
+    // Which continuations can ever become eligible? Start from the entry and keep adding every act whose gate flags are
+    // set by an earlier act of this chain (or by any event outside it).
+    const external = new Set(all.filter((e) => !inChain.includes(e)).flatMap(flagsOf));
+    const have = new Set(flagsOf(entry));
+    const reached = new Set([entry.id]);
+    for (let grew = true; grew;) {
+      grew = false;
+      rest.forEach((m) => {
+        if (reached.has(m.id) || !gateOk(m.gate?.flags, have, external)) return;
+        reached.add(m.id);
+        flagsOf(m).forEach((f) => have.add(f));
+        grew = true;
+      });
+    }
+    rest.filter((m) => !reached.has(m.id)).forEach((m) => {
+      const missing = flattenFlagUnlocks(m.gate?.flags).filter((f) => !have.has(f) && !external.has(f));
+      w(`Chain '${cid}': continuation '${m.id}' can never become eligible; its gate needs ${missing.length ? `[${missing.join(', ')}]` : 'an earlier act'}, which no earlier event of the chain sets.`);
+    });
+    if (enders.length && !enders.some((m) => reached.has(m.id))) w(`Chain '${cid}': no chain_end event is reachable, so the chain can never conclude.`);
+    rest.forEach((m) => {
+      if (flattenFlagUnlocks(m.gate?.flags).some((f) => excludeFlags(m).includes(f))) w(`Chain '${cid}': '${m.id}' excludes itself on a flag its own gate requires, so it can never play.`);
+      if (m.gate?.page?.max != null) w(`Chain '${cid}': continuation '${m.id}' has a page limit (gate.page.max). A chain can run past the baseline page, so it could expire and the runtime would close the chain.`);
+    });
   });
 
   // ── World: phases, locations, districts ──

@@ -44,8 +44,18 @@ export const PACING_CONFIG = {
   // between two discoveries. An undiscovered location may never appear in a run (by design). PLACEHOLDERS.
   discoveryLane: { base: 0.02, step: 0.02, cap: 0.5, gapPages: 5 },
 
-  maxConsecutiveRandom: 4, // after this many random events in a row, a tale is forced (if one is eligible)
-  maxConsecutiveTales: 1,  // a tale may join the roll while fewer than this many tales just played (1 = never back to back)
+  // Tales. After a Tale event ends, no Tale (standalone, chain entry or continuation) can be rolled for a random number of
+  // pages in [min, max] (set both equal for a fixed gap). The cooldown only decides WHEN tales may join the roll again:
+  // it never forces one and never cancels or expires an active chain.
+  taleCooldown: { min: 3, max: 5 },
+  // Chained Tales. maxChainBatch = how many DIFFERENT chains may be triggered before new entries are blocked. The counter
+  // resets when the batch is full and every chain in it has concluded. chainEntryLimit = the fraction of total_pages by which
+  // a chain entry must stop being eligible (authored with gate.page; the validator checks it). chainStallPages = how many pages in
+  // a row an active chain may have NO event that could be rolled (every remaining gate unmet) before it is closed as failed and
+  // reported (safeguard against endless runs). A chain that is only waiting for the roll is never closed.
+  maxChainBatch: 5,
+  chainEntryLimit: 0.9,
+  chainStallPages: 30,
 };
 
 export const LEVEL_CONFIG = {

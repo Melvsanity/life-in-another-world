@@ -19,8 +19,13 @@ export const INITIAL_RUN_STATE = {
   // integrity: 0, // morality system deferred. Re-add here (-100..+100) when it returns.
 
   world_flags: [],
-  pacing: { consecutive_random_events: 0, consecutive_tales: 0 },
   random_event_cooldowns: {},
+  tale_cooldown_until: 0, // page from which a Tale can be rolled again (PACING_CONFIG.taleCooldown)
+
+  // Chained Tales. chains[id] = { status: 'active' | 'done' | 'failed', started_page, last_page, ended_page, blocked_since?, fail_reason? }.
+  // chain_batch = ids of the chains triggered in the current batch (PACING_CONFIG.maxChainBatch).
+  chains: {},
+  chain_batch: [],
 
   current_event: null,
   event_history: [],

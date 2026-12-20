@@ -12,7 +12,7 @@ export default function ProgressMeter() {
   const event_history = useGameStore((s) => s.event_history);
   if (!total_pages || !phases?.length) return null;
 
-  // Past total_pages = spillover: an arc is still resolving before the Endpoint.
+  // Past total_pages = the run is extended: a chained Tale is still unfinished. The bar stays full.
   const isFinishing = current_page > total_pages;
   const resolved = new Set(event_history.map((h) => h.id));
 

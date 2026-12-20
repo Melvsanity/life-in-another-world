@@ -1,17 +1,19 @@
 // src/core/systems/eventScheduler.js
 // Order of decisions (first match wins):
-//   1. Checkpoint                     intro / checkpoints / Endpoint, on their rolled pages
+//   1. Checkpoint                     intro / checkpoints / Endpoint, on their rolled pages. The Endpoint also waits for every
+//                                     active chained Tale to conclude, so a run can extend past the baseline page
 //   2. Discovery lane                 undiscovered locations: a chance that ramps up (capped) while their window is open
-//   3. Forced-tale floor              after maxConsecutiveRandom random events in a row
-//   4. Share roll over buckets        'tale' + one bucket per random category, shares by phase (pc.phaseShares)
-//   5. Scope pick inside the bucket   location events vs generic ones (pc.locationShare), then uniform
-//   6. Fallback                       relax random-event cooldowns, then poolEmptyEvent
-// Pure. Returns { event }.
-import { resolveFlagGate, resolveSoulGate, resolvePageGate } from './gates/conditionGates';
+//   3. Share roll over buckets        'tale' + one bucket per random category, shares by phase (pc.phaseShares)
+//   4. Scope pick inside the bucket   location events vs generic ones (pc.locationShare), then uniform
+//   5. Fallback                       relax random-event cooldowns, then poolEmptyEvent
+// Tales are in the roll only while the Tale cooldown is over (state.tale_cooldown_until). The cooldown only decides WHEN a
+// Tale can be rolled: it never forces one and never touches an active chain. Pure. Returns { event }.
+import { evaluateGate } from './gates/conditionGates';
 import { isExcluded } from './helpers/eventHelpers';
 import { phaseWeights, progressOf } from './helpers/progressHelpers';
 import { isOwned } from './queries/anthologyQueries';
-import { EVENT_CATEGORY, EVENT_CATEGORIES } from '../data/constants';
+import { hasActiveChains } from './taleTracker';
+import { EVENT_CATEGORY, EVENT_CATEGORIES, EVENT_TYPE } from '../data/constants';
 
 const TALE_BUCKET = 'tale';
 // An event with a missing or unknown category is treated as a filler (the validator warns about it).
@@ -20,28 +22,30 @@ const categoryOf = (e) => (EVENT_CATEGORIES.has(e.category) ? e.category : EVENT
 // ── Checkpoints ──────────────────────────────────────────────────────────────────────────────────────
 // First unresolved phase whose (rolled) page has been reached. Because the roll is always inside the phase's
 // page_range, it can never fire later than the end of its range. Several checkpoints may share a page
-// (pageAdvancer holds the page number between them).
+// (pageAdvancer holds the page number between them). The Endpoint is the exception: it waits for every active chain.
 export function checkCheckpoint(state) {
   const phases = state.run_phases; // [intro, ...checkpoints, endpoint] with this run's rolled pages
   const done = new Set(state.event_history.map((h) => h.id));
   const next = phases.find((cp) => !done.has(cp.id));
   if (!next || next.page > state.current_page) return null;
+  if (next.type === EVENT_TYPE.ENDPOINT && hasActiveChains(state)) return null;
   return next;
 }
 
 // ── Eligibility ──────────────────────────────────────────────────────────────────────────────────────
-function evaluateGate(gate, state) {
-  if (!gate) return true;
-  const statsOk = !gate.stats || Object.entries(gate.stats).every(([s, min]) => (state.stats[s] ?? 0) >= min);
-  return statsOk && resolveFlagGate(gate.flags, state.world_flags) && resolveSoulGate(gate.soul, state.soul_essence) && resolvePageGate(gate.page, state.current_page);
-}
+// Tales for the normal roll. Empty while the Tale cooldown runs. A chain entry needs its chain not started and the batch
+// open; a continuation needs its chain active (its own gate and exclude then decide which acts can play).
+export const taleReady = (state) => state.current_page >= state.tale_cooldown_until;
 
-// Tales for the normal roll.
-export function getEligibleTales(state) {
+export function getEligibleTales(state, pc) {
+  if (!taleReady(state)) return [];
   return state.active_campaign.tales.filter((t) => {
     if (!isOwned(t, state.purchased_tales)) return false;
     if (state.current_event?.id === t.id) return false;
-    return evaluateGate(t.gate, state) && !isExcluded(t.exclude, state.world_flags, state.soul_essence);
+    if (!evaluateGate(t.gate, state) || isExcluded(t.exclude, state.world_flags, state.soul_essence)) return false;
+    if (!t.chain_id) return true; // standalone
+    if (t.chain_entry) return !state.chains[t.chain_id] && state.chain_batch.length < pc.maxChainBatch;
+    return state.chains[t.chain_id]?.status === 'active';
   });
 }
 
@@ -163,16 +167,15 @@ export function getRandomEventOnly(state, pc, fallback) {
 }
 
 // ── Normal pick ──────────────────────────────────────────────────────────────────────────────────────
-// A tale may join the roll unless this many tales have just played in a row (maxConsecutiveTales).
 function pickNormal(state, pc, fallback) {
-  const tales = state.pacing.consecutive_tales < pc.maxConsecutiveTales ? getEligibleTales(state) : [];
+  const tales = getEligibleTales(state, pc);
   const event = draw(state, pc, bucketize(eligibleRandoms(state, pc), tales))
     ?? draw(state, pc, bucketize(eligibleRandoms(state, pc, true), tales))
     ?? fallback.poolEmptyEvent;
   return { event };
 }
 
-// Everything after the checkpoint check, minus the forced-tale floor. (Name kept for existing importers.)
+// Everything after the checkpoint check: the discovery lane, then the share roll.
 export function getWeightedPoolEvent(state, pc, fallback) {
   const lane = pickDiscoveryLane(state, pc);
   if (lane) return { event: lane };
@@ -182,15 +185,5 @@ export function getWeightedPoolEvent(state, pc, fallback) {
 export function resolveNextEvent(state, pc, fallback) {
   const cp = checkCheckpoint(state);
   if (cp) return { event: cp };
-
-  // Lane: a discovery that rolled in beats the tale floor and the share roll.
-  const lane = pickDiscoveryLane(state, pc);
-  if (lane) return { event: lane };
-
-  // Floor: a long run of random events forces a tale (when one is eligible).
-  if (state.pacing.consecutive_random_events >= pc.maxConsecutiveRandom) {
-    const tales = getEligibleTales(state);
-    if (tales.length) return { event: pickWeighted(tales) };
-  }
-  return pickNormal(state, pc, fallback);
+  return getWeightedPoolEvent(state, pc, fallback);
 }
