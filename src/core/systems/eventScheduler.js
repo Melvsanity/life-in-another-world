@@ -41,6 +41,7 @@ export function getEligibleTales(state, pc) {
   if (!taleReady(state)) return [];
   return state.active_campaign.tales.filter((t) => {
     if (!isOwned(t, state.purchased_tales)) return false;
+    if (!t.chain_head && !state.chains[t.id] && state.disabled_tales?.includes(t.id)) return false;
     if (state.current_event?.id === t.id) return false;
     if (!evaluateGate(t.gate, state) || isExcluded(t.exclude, state.world_flags, state.soul_essence)) return false;
     if (!t.chain_id) return true; // standalone

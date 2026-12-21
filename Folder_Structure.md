@@ -165,14 +165,15 @@ life-in-another-world/
             │   ├── LevelUpModal.jsx
             │   ├── EndingModal.jsx
             │   ├── GameOverModal.jsx
+            │   ├── RunStartModal.jsx
             │   └── RunEndStats.jsx
             ├── TopHUD.jsx             + TopHUD.css
+            ├── EpilogueCard.jsx
             ├── EventCard.jsx          + EventCard.css   CHANGED: images read straight from `image`; no ARC label
             ├── ProgressMeter.jsx      + ProgressMeter.css   bar max = the 100-page baseline; stays full past 100
             ├── GameNav.jsx / .css     in-run dock: Settings + Status
             ├── RunLoadingScreen.jsx   the loading screen after "Initiate Search" (imported by GameBase)
             ├── SettingsPanelBody.jsx  + .css   CHANGED: text no longer mentions CGs / Arcs
-            ├── StartRunModal.jsx
             ├── StatAllocationCard.jsx
             ├── LegalReader.jsx        placeholder
             └── motionVariants.js

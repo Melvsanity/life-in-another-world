@@ -1,6 +1,7 @@
 // src/core/systems/pageAdvancer.js
-// Pure. Returns { outcome, updates }. outcome: 'node_hopped' | 'continue' | 'ending' | 'game_over' | 'noop'.
+// Pure. advancePage returns { outcome, updates }. outcome: 'node_hopped' | 'continue' | 'game_over' | 'noop'.
 // 'noop' = nothing to advance (no page showing, or the page isn't answered yet); updates is {}.
+// finishRun returns the patch that concludes a run with an Epilogue (called by gameEngine on the Endpoint's page).
 //
 // Rules:
 //  - A page can only be advanced after it was answered (current_event.answered, set by processChoice).
@@ -8,7 +9,7 @@
 //  - Checkpoints are plain narrative pages (costs live on choices). Several can share one page:
 //    the page number is held while another unresolved checkpoint is due on the same page.
 //  - Soul Essence 0: leaving a page at 0 sets soul_zero_warning. Leaving the NEXT page still at 0 = game over.
-//    The Endpoint page never game-overs; the ending is chosen from gold/soul.
+//    Reaching the Endpoint's page never game-overs; the Epilogue is chosen from gold/soul.
 import { findNodeSource, flattenNode } from './helpers/eventHelpers';
 import { buildVars, interpolateText } from './helpers/textHelpers';
 import { onTalePageEnd, rollTaleCooldown } from './taleTracker';
@@ -42,6 +43,30 @@ function buildGameOver(state, fallback) {
   };
 }
 
+// Concludes the run: picks the Epilogue and Sub-Epilogues, then banks score, gems and the leaderboard entry.
+export function finishRun(state, fallback) {
+  const campaign = state.active_campaign;
+  const ending = findBestMatch(campaign.epilogues, state) ?? fallback?.defaultEpilogue ?? null;
+  const subs = findAllMatches(campaign.sub_epilogues ?? [], state);
+  const mult = getDifficultyMultiplier(state.difficulty);
+  const score = state.run_score + Math.round(getEpiloguePoints(ending) * mult) + Math.round(subs.length * SUB_EPILOGUE_POINTS * mult);
+  const gems = pointsToGems(score);
+  const seen = [...state.seen_epilogues];
+  [ending, ...subs].forEach((e) => { if (e?.id && !seen.includes(e.id)) seen.push(e.id); });
+  return {
+    current_event: null, pending_roll_result: null, current_page_history: [],
+    current_epilogue: ending, current_sub_epilogues: subs,
+    current_run_gems_earned: gems, run_score: score, gems: state.gems + gems,
+    playthroughs_completed: state.playthroughs_completed + 1,
+    lifetime: addFinishedRun(state.lifetime, { score, ...sumRunGains(state.event_history) }),
+    leaderboard: [...state.leaderboard, makeLeaderboardEntry({
+      playerName: state.player_name, hostName: state.host_name, difficulty: state.difficulty, pageReached: state.current_page,
+      resultType: 'ending', resultId: ending?.id ?? null, finalScore: score,
+    })],
+    seen_epilogues: seen,
+  };
+}
+
 export function advancePage(state, pc, fallback) {
   if (state.game_over) return { outcome: 'game_over', updates: {} };
   // Ignore advances with no page showing, or on a page that hasn't been answered yet.
@@ -64,32 +89,6 @@ export function advancePage(state, pc, fallback) {
   const prevType = ev.type;
   const prevId = ev.id;
   const resolvedCp = state.run_phases.find((c) => c.id === prevId) ?? null;
-
-  // ── Endpoint: ending chosen from gold / soul / flags / stats ──
-  if (resolvedCp?.type === EVENT_TYPE.ENDPOINT) {
-    const ending = findBestMatch(campaign.epilogues, state) ?? fallback?.defaultEpilogue ?? null;
-    const subs = findAllMatches(campaign.sub_epilogues ?? [], state);
-    const mult = getDifficultyMultiplier(state.difficulty);
-    const score = state.run_score + Math.round(getEpiloguePoints(ending) * mult) + Math.round(subs.length * SUB_EPILOGUE_POINTS * mult);
-    const gems = pointsToGems(score);
-    const seen = [...state.seen_epilogues];
-    [ending, ...subs].forEach((e) => { if (e?.id && !seen.includes(e.id)) seen.push(e.id); });
-    return {
-      outcome: 'ending',
-      updates: {
-        current_event: null, pending_roll_result: null, current_page_history: [],
-        current_epilogue: ending, current_sub_epilogues: subs,
-        current_run_gems_earned: gems, run_score: score, gems: state.gems + gems,
-        playthroughs_completed: state.playthroughs_completed + 1,
-        lifetime: addFinishedRun(state.lifetime, { score, ...sumRunGains(history) }),
-        leaderboard: [...state.leaderboard, makeLeaderboardEntry({
-          playerName: state.player_name, hostName: state.host_name, difficulty: state.difficulty, pageReached: state.current_page,
-          resultType: 'ending', resultId: ending?.id ?? null, finalScore: score,
-        })],
-        seen_epilogues: seen,
-      },
-    };
-  }
 
   // ── Soul-zero rule ──
   let soulWarning = false;

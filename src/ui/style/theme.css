@@ -118,6 +118,7 @@
   /* ── Typography ── */
   --font-mono: var(--token-font-mono);
   --font-sans: var(--token-font-sans);
+  --font-title: var(--token-font-title);
 }
 
 /* ── Light mode — scaffolded, not filled in yet ── */

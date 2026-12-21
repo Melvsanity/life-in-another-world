@@ -1,6 +1,7 @@
-// All epilogue text, written from the Riftkin's point of view (second person).
-// Epilogues are chosen at the Endpoint from gold/soul/flags (the most specific condition wins;
-// ties go to the first entry). Sub-Epilogues are shown after the Epilogue. Failure Epilogues are game overs.
+// src/content/story/main_epilogue.js
+// Epilogue text is written from the Riftkin's point of view (second person).
+// EPILOGUES are chosen at the Endpoint from gold/soul/flags (the most specific condition wins; ties go to the first entry).
+// FAILURE_EPILOGUES are game overs.
 
 export const EPILOGUES = [
   {
@@ -37,15 +38,6 @@ export const EPILOGUES = [
     points: 60,
     condition: { min_gold: 500, min_soul_essence: 100 },
     text: 'A rich host and an overflowing glow. The crystal that condenses is the finest you have ever made.\n\nPeople will tell stories about the merchant who got both. You would call it luck, but you prefer “talent”.',
-  },
-];
-
-export const SUB_EPILOGUES = [
-  {
-    id: 'epilogue_clean_books',
-    title: 'Clean Books',
-    condition: { flags_required: ['guild_audit_clean'] },
-    text: 'The Guild framed the host’s audit stamp. You are long gone, but apprentices still stop to look at it.',
   },
 ];
 

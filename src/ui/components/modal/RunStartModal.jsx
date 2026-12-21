@@ -1,8 +1,9 @@
+// src/ui/components/modal/RunStartModal.jsx
 // Start Run: pick difficulty (I-III), then sign. Difficulty is persisted in the store.
-import { useGameStore } from '../../core/store/gameStore';
-import { DEFAULT_PLAYER_NAME } from '../../core/systems/helpers/playerGen';
-import ModalShell from './modal/ModalShell';
-import './modal/modal.css';
+import { useGameStore } from '../../../core/store/gameStore';
+import { DEFAULT_PLAYER_NAME } from '../../../core/systems/helpers/playerGen';
+import ModalShell from './ModalShell';
+import './modal.css';
 
 const NUMERALS = { 1: 'I', 2: 'II', 3: 'III' };
 const COPY = {
@@ -11,7 +12,7 @@ const COPY = {
   3: 'Hard. Every check is 10% harder. Score x2.',
 };
 
-export default function StartRunModal({ onClose }) {
+export default function RunStartModal({ onClose }) {
   const startRun = useGameStore((s) => s.startRun);
   const difficulty = useGameStore((s) => s.difficulty);
   const setDifficulty = useGameStore((s) => s.setDifficulty);

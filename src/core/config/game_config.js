@@ -2,10 +2,10 @@
 export const GAME_CONFIG = {
   saveKey: 'life_in_another_world',
   app: {
-    titleLines: ['Life in', 'Another World'],
+    titleLines: ['LIFE IN', 'Another World'],
     title: 'Life in Another World',
     eyebrow: '❖ A FANTASY TEXT RPG ❖',
-    tagline: 'Surviving as a Merchant',
+    tagline: 'Surviving in Another World as a slime',
     description:
       'Reborn as a parasite, gather Soul Essence, earn gold, and survive 100 pages of events in another world.',
     version: 'v0.1 Prototype',

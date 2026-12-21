@@ -1,7 +1,8 @@
+// src/ui/screens/MenuHomeContent.jsx
 import { useState } from 'react';
 import { useGameStore } from '../../core/store/gameStore';
 import { GAME_CONFIG } from '../../core/config/game_config';
-import StartRunModal from '../components/StartRunModal';
+import RunStartModal from '../components/modal/RunStartModal';
 
 // Home panel. The profile card/page is deferred; this is a small stand-in.
 export default function MenuHomeContent() {
@@ -24,7 +25,7 @@ export default function MenuHomeContent() {
 
       <div className="menu-spacer" />
       <button className="menu-start-btn" onClick={() => setOpen(true)}>START RUN</button>
-      {open && <StartRunModal onClose={() => setOpen(false)} />}
+      {open && <RunStartModal onClose={() => setOpen(false)} />}
     </div>
   );
 }

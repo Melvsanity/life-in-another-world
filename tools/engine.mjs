@@ -83,6 +83,25 @@ function run(story) {
   const apply = (u) => { s = { ...s, ...u }; };
   const log = { random: [], tales: [], seenAt: {}, lowSoul: s.soul_essence };
 
+  const finish = (won) => {
+    must(advanceEngine(s, PACING_CONFIG, FALLBACK_CONTENT) === null, 'event scheduled after the run ended');
+    if (won) {
+      must(!Object.values(s.chains).some((c) => c.status === 'active'), 'run ended with an active chain');
+      log.seenAt[STORY.checkpoints[STORY.checkpoints.length - 1].id] = s.current_page;
+    }
+    must(log.seenAt[intro.id] === 1, 'intro was not on page 1');
+    STORY.checkpoints.forEach((cp) => {
+      const at = log.seenAt[cp.id];
+      if (at == null) return must(!won, `${cp.id} never appeared`);
+      const end = cp.type === 'main_endpoint';
+      must(end ? at >= pages[cp.id] : at === pages[cp.id], `${cp.id} on page ${at}, rolled ${pages[cp.id]}`);
+      must(end || (at >= cp.page_range.min && at <= cp.page_range.max), `${cp.id} outside its page_range`);
+    });
+    for (let k = 1; k < log.tales.length; k++) must(log.tales[k].page - log.tales[k - 1].page >= PACING_CONFIG.taleCooldown.min, 'two tales inside the cooldown');
+    return { ...log, won, page: s.current_page, chains: s.chains, level: s.level, soul: s.soul_essence, gold: s.gold,
+      score: s.run_score, gems: s.current_run_gems_earned, ending: s.current_epilogue?.id ?? s.current_failure_epilogue?.id };
+  };
+
   for (let guard = 0; guard < 2000; guard++) {
     while (s.pending_stat_points > 0) {
       const open = Object.keys(s.stats).filter((k) => s.stats[k] < STAT_LIMITS.max);
@@ -95,6 +114,7 @@ function run(story) {
       must(u, 'engine returned nothing');
       apply(u);
       checkChains(s);
+      if (s.current_epilogue) return finish(true);
     }
     const ev = s.current_event;
     if (ev.node_id == null || ev.node_id === 'start') {

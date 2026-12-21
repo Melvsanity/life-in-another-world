@@ -32,9 +32,9 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
   margin-bottom: 14px;
-  font-family: var(--font-mono);
+    font-family: var(--font-title);
   font-size: var(--text-14);
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -92,105 +92,39 @@
   color: #f2d27a;
 }
 
-.reward-summary {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--color-border-soft);
-}
-.reward-summary-label {
+/* ── Roll verdict + reward tags ── */
+.roll-badge {
+  margin: 14px 0;
+  text-align: left;
   font-family: var(--font-mono);
-  font-size: var(--text-9);
+  font-size: var(--text-14);
+  font-weight: 700;
   letter-spacing: 2px;
-  color: var(--color-border-neutral);
-  margin-bottom: 8px;
 }
-
-/* ── Roll outcome card ── */
-.outcome-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0 12px;
-  padding: 10px 14px;
-  border: 1px solid;
-  border-radius: var(--radius-3);
-  font-family: var(--font-mono);
-}
-/* TODO: component CSS should use semantic tokens move to tokens.css */
-.outcome-card.success {
-  border-color: #1a4a2a;
-  background: rgba(40, 120, 60, 0.08);
-}
-.outcome-card.failure {
-  border-color: #4a1a1a;
-  background: rgba(120, 40, 40, 0.08);
-}
-.outcome-card.crit.success {
-  border-color: var(--color-accent);
-  background: rgba(var(--token-orange-rgb), 0.06);
-}
-.outcome-card.crit.failure {
-  border-color: #ff3333;
-  background: rgba(255, 50, 50, 0.06);
-}
-.outcome-roll-num {
-  font-size: var(--text-12);
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--color-accent);
-}
-.outcome-divider {
-  color: var(--color-border-neutral);
-  font-size: var(--text-13);
-}
-.outcome-label {
-  font-size: var(--text-12);
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-.outcome-success {
-  color: var(--color-success-alt);
-}
-.outcome-failure {
-  color: var(--color-danger);
-}
-
-/* ── Deltas (temporary stand-in for the real reward-summary aggregation) ── */
-.reward-summary-rows {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.reward-pill {
+.roll-badge.crit { color: var(--color-success); font-size: var(--text-14); text-shadow: 0 0 10px currentColor; }
+.roll-badge.good { color: var(--color-success-alt); }
+.roll-badge.bad { color: var(--color-danger); }
+.reward-tags { display: flex; flex-wrap: wrap; justify-content: left; gap: 6px; margin-top: 12px; }
+.reward-tag {
+  padding: 4px 9px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-2);
   font-family: var(--font-mono);
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.5px;
-  padding: 4px 9px;
-  border-radius: var(--radius-2);
-  border: 1px solid;
 }
-/* TODO: component CSS should use semantic tokens move to tokens.css */
-.reward-pill.positive {
-  background: rgba(40, 160, 80, 0.12);
-  border-color: #1a4a2a;
-  color: var(--color-success-alt);
-}
-.reward-pill.negative {
-  background: rgba(160, 40, 40, 0.12);
-  border-color: #4a1a1a;
-  color: var(--color-danger);
-}
-
+.reward-tag.good { color: var(--color-success-alt); }
+.reward-tag.bad { color: var(--color-danger); }
 /* ── Page counter ── */
 .page-counter {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: var(--text-10);
+  font-size: var(--text-12);
+  font-weight: 500;
   letter-spacing: 2px;
-  color: var(--color-border-neutral);
-  margin: 15px 0 15px;
+  color: var(--color-text-faint);
+  margin: 15px 0;
 }
 
 /* ── Choices ── */
@@ -262,5 +196,8 @@
   border-color: var(--color-accent);
   background: rgba(var(--token-orange-rgb), 0.1);
 }
+
+.epilogue-label { margin-bottom: 8px; text-align: center; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 2px; color: var(--color-text-muted); }
+.epilogue-skip { display: block; margin: 10px auto 0; padding: 4px 8px; background: none; border: none; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 1.5px; color: var(--color-text-muted); cursor: pointer; }
 
 .tw-hidden { visibility: hidden; }

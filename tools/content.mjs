@@ -11,7 +11,7 @@ const outcomes = (c) => [c.outcome, c.on_success, c.on_failure].filter(Boolean);
 all.forEach((e, i) => {
   const name = e.id ?? `#${i} (keys: ${Object.keys(e).slice(0, 6).join(', ')})`;
   if (!e.id) errors.push(`${name}: no id (check the barrel spreads)`);
-  if (!e.stub && !Array.isArray(e.choices) && !Array.isArray(e.nodes)) errors.push(`${name}: no choices and no nodes`);
+    if (!e.stub && e.type !== 'main_endpoint' && !Array.isArray(e.choices) && !Array.isArray(e.nodes)) errors.push(`${name}: no choices and no nodes`);
   const choices = e.nodes ? e.nodes.flatMap((n) => n.choices ?? []) : e.choices ?? [];
   if (choices.some((c) => (c.on_failure?.soul_delta ?? 0) > 0)) warnings.push(`${name}: gives Soul on a failed check`);
   if (choices.some((c) => c.stat_check && (!c.on_success || !c.on_failure))) errors.push(`${name}: stat_check without on_success and on_failure`);

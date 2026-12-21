@@ -47,12 +47,11 @@ t('soul recovered -> warning clears', a.outcome === 'continue' && a.updates.soul
 
 // 2. Endpoint with soul 0 does not game over
 const phases = buildRunPhases(STORY, introId, rollPhasePages(STORY));
-const endpointPhase = phases[phases.length - 1];
 s = { ...base, run_phases: phases, soul_essence: 0, soul_zero_warning: true, current_page: STORY.total_pages,
-  current_event: ev(endpointPhase.type, endpointPhase.id), event_history: phases.map((p) => hist(p.id)) };
-a = advancePage(s, PC, FB);
-t('endpoint at soul 0 -> ending, not game over', a.outcome === 'ending' && !!a.updates.current_epilogue);
-s = { ...s, ...a.updates };
+  event_history: phases.slice(0, -1).map((p) => hist(p.id)) };
+const fin = advanceEngine(s, PC, FB);
+t('reaching the endpoint page concludes the run, even at soul 0', !!fin.current_epilogue && fin.current_event === null && !fin.game_over);
+s = { ...s, ...fin };
 t('advance after the ending is a noop', advancePage(s, PC, FB).outcome === 'noop');
 
 // 3. Two checkpoints on the same page
@@ -251,6 +250,10 @@ t('stampChains does not mutate its input', srcT[0].chain_id === undefined);
 
 let e0 = idsOf(getEligibleTales(cc(2, 3), PC));
 t('standalone tales and chain entries are eligible', e0.includes('tale_solo') && e0.includes('c1_1') && e0.includes('c2_1'));
+const pool = (extra) => idsOf(getEligibleTales(cc(2, 3, extra), PC));
+t('an excluded standalone tale is not eligible', !pool({ disabled_tales: ['tale_solo'] }).includes('tale_solo'));
+t('an excluded chain cannot start', !pool({ disabled_tales: ['c1_1'] }).includes('c1_1'));
+t('an excluded chain in progress still continues', pool({ disabled_tales: ['c1_1'], world_flags: ['c1_1_done'], chains: { c1_1: ACTIVE(40) } }).includes('c1_2'));
 t('a continuation is not eligible before its chain started, even with its flag', !idsOf(getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'] }), PC)).includes('c1_2'));
 e0 = idsOf(getEligibleTales(cc(2, 3, { world_flags: ['c1_1_done'], chains: { c1_1: ACTIVE(40) }, chain_batch: ['c1_1'] }), PC));
 t('an active chain offers its continuation once its gate is met', e0.includes('c1_2'));

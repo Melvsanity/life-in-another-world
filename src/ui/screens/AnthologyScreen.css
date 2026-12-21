@@ -1,159 +1,38 @@
 /* src/ui/screens/AnthologyScreen.css
-   Semantic tokens only (plus the sanctioned rgb triplets).
-   Titles use --font-sans (narrative); labels, counts and states use --font-mono. */
+   Semantic tokens only (plus the sanctioned rgb triplets). Titles use --font-sans; labels and buttons use --font-mono. */
 
-.anthology-screen {
-  width: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-sans);
-  padding: 12px;
-  gap: 10px;
-  overflow-y: auto;
-  overflow-x: clip;
-  scrollbar-width: none;
-}
+.anthology-screen { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; overflow-x: clip; scrollbar-width: none; font-family: var(--font-sans); }
 .anthology-screen::-webkit-scrollbar { display: none; }
-
 .anth-panel { display: flex; flex-direction: column; gap: 10px; }
 
 /* ── Progress strip ── */
-.anth-prog {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: var(--text-11);
-  letter-spacing: 1px;
-}
+.anth-prog { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: var(--text-11); letter-spacing: 1px; }
 .anth-prog-label { color: var(--color-text-muted); }
 .anth-prog-count { color: var(--color-accent); font-weight: 700; }
 .anth-prog-bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(var(--token-white-rgb), 0.07); overflow: hidden; }
 .anth-prog-bar i { display: block; height: 100%; border-radius: 3px; background: var(--color-accent); transition: width 0.3s ease; }
-
-/* ── Lists ── */
-.anth-list { display: flex; flex-direction: column; gap: 8px; }
+.anth-pool-note { margin: 0; font-family: var(--font-mono); font-size: var(--text-10); color: var(--color-text-muted); }
 .anth-empty-note { margin: 0; padding: 24px 16px; text-align: center; font-size: var(--text-13); color: var(--color-text-muted); }
 
-.anth-tale-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  min-height: 48px;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-10);
-}
-.anth-tale-row.locked { border-color: var(--color-border-locked); }
+/* ── Grid of square blocks ── */
+.anth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 480px; margin: 0 auto; }
+.anth-block { aspect-ratio: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 7px; background: var(--color-bg-card); border: 1px solid var(--color-border-card); border-radius: var(--radius-10); }
+.anth-block.locked { border-color: var(--color-border-locked); }
 
-.anth-tale-icon {
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-18);
-  background: var(--color-bg-media);
-  border-radius: var(--radius-6);
-}
-.anth-tale-row.locked .anth-tale-icon { color: var(--color-text-faint); }
+.anth-media { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: var(--radius-6); background: var(--color-bg-media); }
+.anth-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.anth-block.locked .anth-media img { filter: grayscale(0.9) brightness(0.5); }
+.anth-block.excluded .anth-media img { opacity: 0.35; }
+.anth-lock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: var(--text-24); color: var(--color-text-secondary); }
+.anth-badge { position: absolute; top: 5px; right: 5px; padding: 2px 6px; font-family: var(--font-mono); font-size: var(--text-9); letter-spacing: 1px; color: var(--color-text-primary); background: var(--color-bg-app); border-radius: var(--radius-3); }
+.anth-block-title { margin: 0; font-size: var(--text-12); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
 
-.anth-tale-text { flex: 1; min-width: 0; }
-.anth-tale-title {
-  margin: 0;
-  font-size: var(--text-13);
-  line-height: 1.3;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.anth-tale-row.locked .anth-tale-title { color: var(--color-text-secondary); }
-.anth-tale-status {
-  margin: 2px 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-10);
-  letter-spacing: 0.5px;
-  color: var(--color-text-muted);
-}
-
-/* ── Chained tale card (head + acts) ── */
-.anth-chain {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-10);
-}
-.anth-chain.owned { border-color: var(--color-border-mid); }
-.anth-chain.locked { border-color: var(--color-border-locked); }
-
-.anth-chain-head { display: flex; align-items: center; gap: 12px; }
-.anth-chain-avatar {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-18);
-  background: var(--color-bg-media);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-}
-.anth-chain.locked .anth-chain-avatar { color: var(--color-text-faint); border-color: var(--color-border-locked); }
-.anth-chain-title {
-  margin: 0;
-  font-size: var(--text-14);
-  line-height: 1.3;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.anth-chain.locked .anth-chain-title { color: var(--color-text-secondary); }
-
-.anth-acts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.anth-act {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 26px;
-  font-family: var(--font-mono);
-  font-size: var(--text-11);
-  color: var(--color-text-secondary);
-}
-.anth-act.dim { color: var(--color-text-faint); }
-.anth-act-n { color: var(--color-text-muted); }
-.anth-act-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.anth-act-tag { margin-left: auto; flex-shrink: 0; font-size: var(--text-10); letter-spacing: 0.5px; color: var(--color-text-muted); }
-
-/* ── Price chip ── */
-.anth-chip {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0 14px;
-  font-family: var(--font-mono);
-  font-size: var(--text-11);
-  font-weight: 700;
-  color: var(--color-accent);
-  background: var(--glow-sm);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-6);
-  cursor: pointer;
-}
-.anth-chip i { font-size: var(--text-13); }
-.anth-chip.no { color: var(--color-text-dim); background: var(--color-bg-disabled); border-color: var(--color-border-locked); }
-.anth-chip:disabled { color: var(--color-text-disabled); background: var(--color-bg-disabled); border-color: var(--color-border-locked); cursor: not-allowed; }
-.anth-chip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+/* ── Price / toggle button ── */
+.anth-btn { flex-shrink: 0; min-height: 36px; font-family: var(--font-mono); font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border-soft); border-radius: var(--radius-6); cursor: pointer; }
+.anth-btn.buy { color: var(--color-accent); border-color: var(--color-accent); background: var(--glow-sm); }
+.anth-btn.on { color: var(--color-success-alt); border-color: var(--color-success-alt); }
+.anth-btn:disabled { color: var(--color-text-disabled); background: var(--color-bg-disabled); border-color: var(--color-border-locked); cursor: not-allowed; }
+.anth-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .anth-prog-bar i { transition: none; }

@@ -64,6 +64,14 @@ export const useGameStore = create(
         return true;
       },
 
+      // Owned tales the player has taken out of the run pool (head ids only). Everything else is included.
+      disabled_tales: [],
+      toggleTale: (id) => {
+        if (!STORY.tales.some((t) => t.id === id && !t.chain_head)) return;
+        const { disabled_tales } = get();
+        set({ disabled_tales: disabled_tales.includes(id) ? disabled_tales.filter((x) => x !== id) : [...disabled_tales, id] });
+      },
+
       ...createRunState(),
 
       // Picks the intro, rolls checkpoint pages, then shows the loading screen. The first event is scheduled

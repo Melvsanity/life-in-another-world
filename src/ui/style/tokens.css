@@ -103,8 +103,9 @@
    --token-bronze: #cd7f32;
 
    /* ── Font ── */
-   --token-font-mono: 'Courier New', monospace;
-   --token-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+   --token-font-mono: 'Pixelify Sans', 'Courier New', monospace; /* interface */
+   --token-font-sans: 'Alegreya', Georgia, serif;                /* story text */
+   --token-font-title: 'Pixelify Sans', 'Courier New', monospace; /* event titles */
 
    /* ── Type scale ── */
    --text-8: 8px;

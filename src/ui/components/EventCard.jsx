@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGameStore } from '../../core/store/gameStore';
-import { buildPageSegments, getPageRewardTotals } from '../../core/systems/helpers/pageSegments';
+import { buildPageSegments } from '../../core/systems/helpers/pageSegments';
 import { canAfford } from '../../core/systems/helpers/eventHelpers';
 import { getCheckChance } from '../../core/systems/checkResolver';
 import { STAT_CHECK_CONFIG } from '../../core/config/engine_defaults';
@@ -9,7 +9,7 @@ import './EventCard.css';
 
 const AUTO_HOP = true;
 const AUTO_HOP_DELAY_MS = 350;
-const TEXT_SPEED_MS = { slow: 36, normal: 18, fast: 8 };
+export const TEXT_SPEED_MS = { slow: 36, normal: 18, fast: 8 };
 
 const EVENT_TYPE_LABELS = {
   main_intro: { label: 'INTRO', color: 'var(--color-accent)' },
@@ -24,7 +24,7 @@ const chanceTier = (p) => (p >= 0.6 ? 'high' : p >= 0.35 ? 'mid' : 'low');
 
 function parseTextLine(line) {
   const parts = [];
-  const regex = /"[^"]*"/g;
+  const regex = /"[^"]*"|“[^”]*”/g;
   let last = 0, m;
   while ((m = regex.exec(line))) {
     if (m.index > last) parts.push({ type: 'narration', text: line.slice(last, m.index) });
@@ -47,13 +47,13 @@ function EventTypeDivider({ type, title }) {
   );
 }
 
-function SegmentImage({ src }) {
+export function SegmentImage({ src }) {
   const [orientation, setOrientation] = useState(null);
   const onLoad = (e) => setOrientation(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth ? 'portrait' : 'landscape');
   return <div className={`segment-image ${orientation ? `is-${orientation}` : ''}`}><img src={src} alt="" className="segment-image-img" onLoad={onLoad} /></div>;
 }
 
-function SegmentText({ text, visible = Infinity }) {
+export function SegmentText({ text, visible = Infinity }) {
   let left = visible;
   return (text ?? '').split('\n').map((line, i) => {
     if (line === '') { left -= 1; return <p key={i} className="segment-text-space" />; }
@@ -71,14 +71,24 @@ function SegmentText({ text, visible = Infinity }) {
   });
 }
 
-function OutcomeRoll({ result }) {
+function RollBadge({ result }) {
   if (!result) return null;
   const ok = result.outcome === 'success' || result.outcome === 'critical_success';
+  const crit = result.outcome.startsWith('critical');
+  return <div className={`roll-badge ${ok ? 'good' : 'bad'} ${crit ? 'crit' : ''}`}>[{ROLL_LABELS[result.outcome]}]</div>;
+}
+
+function RewardTags({ entry }) {
+  const tags = [];
+  const add = (value, label) => { if (value) tags.push({ value, text: `${value > 0 ? '+' : '−'} ${Math.abs(value)} ${label}` }); };
+  add(entry.exp_gained, 'EXP');
+  add((entry.soul_delta ?? 0) - (entry.cost?.soul ?? 0), 'SOUL');
+  add((entry.gold_delta ?? 0) - (entry.cost?.gold ?? 0), 'GOLD');
+  Object.entries(entry.stat_delta ?? {}).forEach(([stat, v]) => add(v, stat.toUpperCase()));
+  if (!tags.length) return null;
   return (
-    <div className={`outcome-card ${ok ? 'success' : 'failure'} ${result.outcome.startsWith('critical') ? 'crit' : ''}`}>
-      <span className="outcome-roll-num">✦ ROLLED {result.roll} ✦</span>
-      <span className="outcome-divider">|</span>
-      <span className={`outcome-label ${ok ? 'outcome-success' : 'outcome-failure'}`}>{ROLL_LABELS[result.outcome]}</span>
+    <div className="reward-tags">
+      {tags.map((t) => <span key={t.text} className={`reward-tag ${t.value > 0 ? 'good' : 'bad'}`}>{t.text}</span>)}
     </div>
   );
 }
@@ -91,31 +101,10 @@ function OutcomeSegment({ entry, visible, done }) {
   const url = entry.outcome_image;
   return (
     <div className="event-segment is-outcome">
+      <RollBadge result={entry.roll_result} />
       {url && <SegmentImage src={url} />}
       <SegmentText text={entry.outcome_text} visible={visible} />
-      {done && <OutcomeRoll result={entry.roll_result} />}
-      {done && entry.exp_gained > 0 && <div className="outcome-tags"><span className="exp-tag">+{entry.exp_gained} EXP</span></div>}
-    </div>
-  );
-}
-
-function RewardSummary({ entries }) {
-  const t = getPageRewardTotals(entries);
-  const signed = (v) => `${v > 0 ? '+' : ''}${v}`;
-  const rows = [];
-  if (t.cost_gold) rows.push({ label: 'Paid', value: -t.cost_gold, text: `-${t.cost_gold} gold` });
-  if (t.cost_soul) rows.push({ label: 'Paid', value: -t.cost_soul, text: `-${t.cost_soul} soul` });
-  if (t.gold) rows.push({ label: 'Gold', value: t.gold, text: signed(t.gold) });
-  if (t.soul) rows.push({ label: 'Soul', value: t.soul, text: signed(t.soul) });
-  if (t.exp) rows.push({ label: 'EXP', value: t.exp, text: signed(t.exp) });
-  Object.entries(t.stats).forEach(([s, v]) => { if (v) rows.push({ label: s.toUpperCase(), value: v, text: signed(v) }); });
-  if (!rows.length) return null;
-  return (
-    <div className="reward-summary">
-      <div className="reward-summary-label">RESULT</div>
-      <div className="reward-summary-rows">
-        {rows.map((r, i) => <span key={i} className={`reward-pill ${r.value > 0 ? 'positive' : 'negative'}`}>{r.label} {r.text}</span>)}
-      </div>
+      {done && <RewardTags entry={entry} />}
     </div>
   );
 }
@@ -194,9 +183,7 @@ export default function EventCard() {
 
   if (!current_event) return <div className="narration-area event-loading"><div className="event-loading-dot" /></div>;
 
-  const isPageEnd = answered && done && !next?.hops;
   const total = active_campaign.total_pages;
-  const pageLabel = current_page > total ? `${total}+` : current_page;
 
   return (
     <div className="narration-area" ref={scrollRef} style={{ '--event-font-size': `${font_size ?? 12}px` }} onClick={!done ? skip : undefined}>
@@ -212,8 +199,7 @@ export default function EventCard() {
           </div>
         );
       })}
-      {isPageEnd && <RewardSummary entries={page_history} />}
-      <div className="page-counter">—————— {pageLabel} ——————</div>
+      <div className="page-counter">—————— {current_page} ——————</div>
 
       {!done ? null : !answered ? (
         <div className="choice-list">
@@ -244,7 +230,7 @@ export default function EventCard() {
         </div>
       ) : (
         !autoHop && (
-          <div className="continue-preview"><div className="continue-btn-wrap"><button className="continue-btn" onClick={advancePage}>CONTINUE →</button></div></div>
+          <div className="continue-preview"><div className="continue-btn-wrap"><button className="continue-btn" onClick={advancePage}>{current_event.type === 'main_intro' ? 'BEGIN' : 'CONTINUE'} →</button></div></div>
         )
       )}
       <div ref={endRef} />

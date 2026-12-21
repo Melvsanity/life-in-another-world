@@ -9,7 +9,7 @@ const PROFILE_KEYS = [
   'playthroughs_completed', 'lifetime', 'difficulty',
   'animations_enabled', 'text_speed', 'font_size',
   'leaderboard', 'seen_random_events', 'seen_tales', 'seen_epilogues',
-  'purchased_tales', 'gems',
+  'purchased_tales', 'disabled_tales', 'gems',
 ];
 // The story object is large and content can change, so it is never saved; it is re-attached on load.
 const RUN_KEYS = Object.keys(INITIAL_RUN_STATE).filter((k) => k !== 'active_campaign' && k !== 'run_phases');
@@ -36,6 +36,7 @@ export function mergeSave(persisted, current) {
   // Drop purchased ids that no longer exist in the current content.
   const taleIds = new Set(STORY.tales.map((t) => t.id));
   merged.purchased_tales = (merged.purchased_tales ?? []).filter((id) => taleIds.has(id));
+  merged.disabled_tales = (merged.disabled_tales ?? []).filter((id) => taleIds.has(id));
 
   // Restore the run only if its intro still exists and the phases rebuild cleanly.
   // Otherwise keep the profile and drop just the run, so a stale save can't brick boot.

@@ -74,7 +74,7 @@ export function validateStory(story, world = null, report = (m) => console.warn(
 
   // A page with no visible choice has no button (soft-lock). Every-choice-costs can soft-lock at 0 gold/soul.
   all.forEach((e) => {
-    if (e.stub) return; // stub chapters are replaced by the fallback at runtime
+        if (e.stub || e.type === 'main_endpoint') return; // stubs use the fallback; the Endpoint is never shown
     pageChoiceSets(e).forEach((set) => {
       if (!set.length) { w(`'${e.id}' has a page with no choices (no button would show).`); return; }
       if (set.every((c) => c.cost)) w(`'${e.id}' has a choice set where every choice costs something. Add a free choice.`);

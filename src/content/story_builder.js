@@ -1,12 +1,14 @@
 // src/content/story_builder.js
-// Assembles the single story object (held in the store as active_campaign) from the content files.
-// Epilogues live in epilogues.js; intros, checkpoints and the endpoint in story/main_story.js.
+// Assembles the single story object (held in the store as active_campaign) from the content files in story/:
+// main_intro.js, main_checkpoints.js (checkpoints + endpoint), main_epilogue.js and sub_epilogue.js.
 // Types are tagged here, so content files never write `type`.
 import { RANDOM_EVENTS } from './story/random_events';
 import { TALES } from './story/tales';
-import { INTROS, CHECKPOINTS, ENDPOINT } from './story/main_story';
+import { INTROS } from './story/main_intro';
+import { CHECKPOINTS, ENDPOINT } from './story/main_checkpoints';
+import { EPILOGUES, FAILURE_EPILOGUES } from './story/main_epilogue';
+import { SUB_EPILOGUES } from './story/sub_epilogue';
 import { LOCATIONS, PHASES, WORLD } from './story/world';
-import { EPILOGUES, SUB_EPILOGUES, FAILURE_EPILOGUES } from './epilogues';
 import { validateStory } from '../core/systems/helpers/storyValidation';
 import { expandEvent, resolveTiers, stampChains } from '../core/systems/helpers/storyExpand';
 import { REWARD_TIERS } from '../core/config/engine_defaults';

@@ -20,6 +20,8 @@ import { CLOVERLEAF_EVENTS } from './vil_cloverleaf';
 // import { IRONVEIN_EVENTS } from './vil_ironvein';
 // import { CINDERGATE_EVENTS } from './city_cindergate';
 
+import { DUMMY_EVENTS } from './re_dummy'; // TEST ONLY
+
 export const RANDOM_EVENTS = [
   ...GLOBAL_FILLER_EVENTS,
   // ...GLOBAL_RUMOR_EVENTS, 
@@ -32,4 +34,6 @@ export const RANDOM_EVENTS = [
   // ...LATE_ONE_TIME_EVENTS,
 
   ...CLOVERLEAF_EVENTS,
+
+  ...DUMMY_EVENTS, // TEST ONLY: remove before shipping
 ];
