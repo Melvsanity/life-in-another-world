@@ -117,10 +117,16 @@ function bucketize(randoms, tales) {
   return b;
 }
 
+// Tale pick: acts 2+ of a chain weigh more, so open chains conclude sooner.
+function pickTale(list, pc) {
+  const weightOf = (e) => e.weight ?? (e.chain_id && !e.chain_entry ? pc.chainContinuationWeight ?? 1 : 1);
+  return pickWeighted(list.map((tale) => ({ tale, weight: weightOf(tale) }))).tale;
+}
+
 function draw(state, pc, buckets) {
   const name = pickByShare(buckets, sharesFor(state, pc));
   if (!name) return null;
-  return name === TALE_BUCKET ? pickWeighted(buckets[name]) : pickScoped(buckets[name], pc);
+  return name === TALE_BUCKET ? pickTale(buckets[name], pc) : pickScoped(buckets[name], pc);
 }
 
 // ── Lanes ────────────────────────────────────────────────────────────────────────────────────────────

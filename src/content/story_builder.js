@@ -13,7 +13,7 @@ import { REWARD_TIERS } from '../core/config/engine_defaults';
 import { EVENT_TYPE } from '../core/data/constants';
 
 // One source for the run length: it sets story.total_pages and turns every phase / window fraction into pages.
-const TOTAL_PAGES = 10;
+const TOTAL_PAGES = 100;
 
 // Chained tales: a member (has chain_head) is owned when its head is. If the head is free by default,
 // isOwned can't see the head, so the member copies that flag here.
@@ -49,4 +49,4 @@ export const MERCHANT_STORY = {
   failure_epilogues: FAILURE_EPILOGUES,
 };
 
-validateStory(MERCHANT_STORY, WORLD);
+if (import.meta.env?.DEV) validateStory(MERCHANT_STORY, WORLD);

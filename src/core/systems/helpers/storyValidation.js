@@ -36,9 +36,8 @@ export function findGlobalScalingIssues(events) {
   return issues;
 }
 
-export function validateStory(story, world = null) {
-  if (!import.meta.env?.DEV) return;
-  const w = (m) => console.warn(`⚠ [story] ${m}`);
+export function validateStory(story, world = null, report = (m) => console.warn(`⚠ [story] ${m}`)) {
+  const w = report;
   const total = story.total_pages;
   const intros = story.intros ?? [];
   const cps = story.checkpoints ?? [];

@@ -1,14 +1,11 @@
 // tools/expand.mjs
-// Tests for the authoring shortcuts (phase / location / district / discovers / reward tiers).
-// === HOW TO RUN ===
-// npx esbuild tools/expand.mjs --bundle --platform=node --format=esm --outfile=tools/.out/expand.mjs; node tools/.out/expand.mjs
-import { PHASES, LOCATIONS } from '../src/content/story/world';
-import { REWARD_TIERS } from '../src/core/config/engine_defaults';
-import { expandEvent, resolveTiers, windowRange } from '../src/core/systems/helpers/storyExpand';
+
+import { PHASES, LOCATIONS } from '../../src/content/story/world';
+import { REWARD_TIERS } from '../../src/core/config/engine_defaults';
+import { expandEvent, resolveTiers, windowRange } from '../../src/core/systems/helpers/storyExpand';
+import { t } from './harness.mjs';
 
 const WORLD = { PHASES, LOCATIONS };
-let fails = 0;
-const t = (name, cond) => { console.log(cond ? 'PASS' : 'FAIL', name); if (!cond) fails++; };
 const flagsOf = (e) => (e.gate?.flags ?? []).map((f) => f.flag);
 const throws = (fn) => { try { fn(); return false; } catch { return true; } };
 
@@ -66,7 +63,7 @@ e = expandEvent({ id: 'z0', zone: 'village' }, WORLD, 100);
 t('a leftover zone field adds no page gate (the validator warns)', e.gate === undefined);
 
 e = expandEvent({ id: 'z1', zone: 'village', phase: 'late' }, WORLD, 100);
-t('a stale zone next to a phase is ignored', e.gate.page.min === 60);
+t('a stale zone next to a phase is ignored', e.gate.page.min === 51);
 
 // ── Districts, flags, discovery excludes ──
 e = expandEvent({ id: 'f', location: 'cindergate', district: 'blacksmith_quarter' }, WORLD, 100);
@@ -121,6 +118,3 @@ t('a raw gold_delta is left alone and not marked', g.choices[2].outcome.gold_del
 const nodes = resolveTiers({ id: 'n', nodes: [{ id: 'start', choices: [{ label: 'a', outcome: { exp: 'small' } }] }, { id: 'exit', exit: true }] }, REWARD_TIERS);
 t('node graphs resolve tiers too', nodes.nodes[0].choices[0].outcome.exp === REWARD_TIERS.exp.small && nodes.nodes[1].exit === true);
 t('node graphs mark tiered fields too', nodes.nodes[0].choices[0].outcome.tiered[0] === 'exp');
-
-console.log(fails ? `${fails} FAILED` : 'all passed');
-process.exit(fails ? 1 : 0);

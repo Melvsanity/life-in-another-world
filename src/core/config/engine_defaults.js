@@ -52,7 +52,8 @@ export const PACING_CONFIG = {
   // a chain entry must stop being eligible (authored with gate.page; the validator checks it). chainStallPages = how many pages in
   // a row an active chain may have NO event that could be rolled (every remaining gate unmet) before it is closed as failed and
   // reported (safeguard against endless runs). A chain that is only waiting for the roll is never closed.
-  maxChainBatch: 5,
+  maxChainBatch: 3,
+  chainContinuationWeight: 8, // Roll weight of a chain's acts 2+ against other eligible tales (which weigh 1). An authored `weight` wins.
   chainEntryLimit: 0.9,
   chainStallPages: 30,
 };

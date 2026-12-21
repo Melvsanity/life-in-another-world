@@ -1,3 +1,4 @@
+// src/core/systems/helpers/flagHelpers.js
 export function flattenFlagUnlocks(flagsArr) {
   const out = [];
   (flagsArr ?? []).forEach((f) => {

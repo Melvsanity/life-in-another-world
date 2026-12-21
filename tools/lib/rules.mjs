@@ -1,29 +1,24 @@
 // tools/rules.mjs
-// Targeted rule tests. Run like smoke.mjs.
-// === HOW TO RUN ===
-// npx esbuild tools/rules.mjs --bundle --platform=node --format=esm --outfile=tools/.out/rules.mjs; node tools/.out/rules.mjs
-// === WHAT IT DOES ===
-// 1. Loads the story and engine defaults.
-// 2. Runs a series of tests on the rules (clamps, roll ranges, scheduler selection, phase shares, lanes, etc).
-// 3. Prints PASS/FAIL for each test, and exits with code 0 if all passed, 1 if any failed.
-import { STORY } from '../src/core/data/content_registry';
-import { createRunState } from '../src/core/store/runState';
-import { INITIAL_LIFETIME } from '../src/core/systems/helpers/lifetimeHelpers';
-import { buildRunPhases, rollPhasePages } from '../src/core/systems/helpers/phaseHelpers';
-import { rollStartingResources } from '../src/core/systems/helpers/playerGen';
-import { advancePage } from '../src/core/systems/pageAdvancer';
-import { advanceEngine } from '../src/core/systems/gameEngine';
-import { processChoice } from '../src/core/systems/choiceProcessor';
-import { onTalePageEnd, rollTaleCooldown, auditChains } from '../src/core/systems/taleTracker';
-import { stampChains } from '../src/core/systems/helpers/storyExpand';
+
+import { STORY } from '../../src/core/data/content_registry';
+import { createRunState } from '../../src/core/store/runState';
+import { INITIAL_LIFETIME } from '../../src/core/systems/helpers/lifetimeHelpers';
+import { buildRunPhases, rollPhasePages } from '../../src/core/systems/helpers/phaseHelpers';
+import { rollStartingResources } from '../../src/core/systems/helpers/playerGen';
+import { advancePage } from '../../src/core/systems/pageAdvancer';
+import { advanceEngine } from '../../src/core/systems/gameEngine';
+import { processChoice } from '../../src/core/systems/choiceProcessor';
+import { onTalePageEnd, rollTaleCooldown, auditChains } from '../../src/core/systems/taleTracker';
+import { stampChains } from '../../src/core/systems/helpers/storyExpand';
 import {
   checkCheckpoint, getWeightedPoolEvent, getRandomEventOnly, resolveNextEvent, getEligibleTales, pickByShare, pickScoped,
   sharesFor, rollLane, discoveryChance, pickDiscoveryLane,
-} from '../src/core/systems/eventScheduler';
-import { phaseWeights } from '../src/core/systems/helpers/progressHelpers';
-import { findBestMatch } from '../src/core/systems/endingMatcher';
-import { PACING_CONFIG, STAT_CHECK_CONFIG, START_RESOURCE_DEFAULTS } from '../src/core/config/engine_defaults';
-import { FALLBACK_CONTENT } from '../src/content/fallback_content';
+} from '../../src/core/systems/eventScheduler';
+import { phaseWeights } from '../../src/core/systems/helpers/progressHelpers';
+import { findBestMatch } from '../../src/core/systems/endingMatcher';
+import { PACING_CONFIG, STAT_CHECK_CONFIG, START_RESOURCE_DEFAULTS } from '../../src/core/config/engine_defaults';
+import { FALLBACK_CONTENT } from '../../src/content/fallback_content';
+import { t } from './harness.mjs';
 
 const introId = STORY.intros[0].id;
 const base = {
@@ -35,8 +30,6 @@ const base = {
 const ev = (type, id, extra = {}) => ({ id, type, title: id, text: '', choices: [], answered: true, ...extra });
 const hist = (id, extra = {}) => ({ id, goto: null, node_id: null, ...extra });
 const PC = PACING_CONFIG, FB = FALLBACK_CONTENT;
-let fails = 0;
-const t = (name, cond) => { console.log(cond ? 'PASS' : 'FAIL', name); if (!cond) fails++; };
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 // A fixed random sequence: returns each value in turn, then repeats the last one.
 const seq = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
@@ -298,10 +291,14 @@ t('batch: the limit is configurable', !idsOf(getEligibleTales(s5({ chain_batch: 
 
 // Equal selection probability: three eligible tale events (one standalone + two continuations) are drawn evenly
 const eqState = st(chainCamp(2, 2), { current_page: 50, world_flags: ['c1_1_done', 'c2_1_done'], chains: { c1_1: ACTIVE(40), c2_1: ACTIVE(42) }, chain_batch: ['c1_1', 'c2_1'] });
-const only = { ...PC, phaseShares: { default: { tale: 100 }, early: { tale: 100 }, late: { tale: 100 } } }; // tale bucket only, so we sample the tale pick itself
+const only = { ...PC, chainContinuationWeight: 1, phaseShares: { default: { tale: 100 }, early: { tale: 100 }, late: { tale: 100 } } };
 const counts = {};
 for (let i = 0; i < 3000; i++) { const id = getWeightedPoolEvent({ ...eqState, active_campaign: { ...eqState.active_campaign, random_events: [] } }, only, FB).event.id; counts[id] = (counts[id] ?? 0) + 1; }
 t('equal chance: standalone and both chains are drawn evenly', ['tale_solo', 'c1_2', 'c2_2'].every((id) => counts[id] / 3000 > 0.28 && counts[id] / 3000 < 0.39));
+
+let actPicks = 0;
+for (let i = 0; i < 1000; i++) if (getWeightedPoolEvent({ ...eqState, active_campaign: { ...eqState.active_campaign, random_events: [] } }, { ...only, chainContinuationWeight: 8 }, FB).event.id !== 'tale_solo') actPicks++;
+t('chain acts outweigh a standalone tale', actPicks > 900);
 
 // The run extends until chains conclude
 const wait = { ...late, current_page: STORY.total_pages + 25, chains: { c1_1: ACTIVE(60) } };
@@ -346,6 +343,3 @@ t('audit: a failed chain frees a full batch once everything in it concluded', ((
 })());
 const [eng, errs] = quiet(() => advanceEngine({ ...late, chains: { c1_1: ACTIVE(10) } }, PC, FB));
 t('engine: closes a broken chain, reports it, and the endpoint can fire', eng.chains.c1_1.status === 'failed' && errs.length === 1 && eng.current_event.id === endpointPhase.id);
-
-console.log(fails ? `${fails} FAILED` : 'all passed');
-process.exit(fails ? 1 : 0);

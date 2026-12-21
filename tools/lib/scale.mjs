@@ -1,18 +1,15 @@
 // tools/scale.mjs
-// Tests for progression scaling of tiered rewards (progressHelpers, rewardFormulas, processChoice).
-// === HOW TO RUN ===
-// npx esbuild tools/scale.mjs --bundle --platform=node --format=esm --outfile=tools/.out/scale.mjs; node tools/.out/scale.mjs
-import { STORY } from '../src/core/data/content_registry';
-import { createRunState } from '../src/core/store/runState';
-import { INITIAL_LIFETIME } from '../src/core/systems/helpers/lifetimeHelpers';
-import { progressOf, phaseWeights } from '../src/core/systems/helpers/progressHelpers';
-import { getRewardMultiplier, scaleReward } from '../src/core/systems/formulas/rewardFormulas';
-import { processChoice } from '../src/core/systems/choiceProcessor';
-import { findGlobalScalingIssues } from '../src/core/systems/helpers/storyValidation';
-import { PACING_CONFIG, STAT_CHECK_CONFIG, REWARD_SCALE } from '../src/core/config/engine_defaults';
 
-let fails = 0;
-const t = (name, cond) => { console.log(cond ? 'PASS' : 'FAIL', name); if (!cond) fails++; };
+import { STORY } from '../../src/core/data/content_registry';
+import { createRunState } from '../../src/core/store/runState';
+import { INITIAL_LIFETIME } from '../../src/core/systems/helpers/lifetimeHelpers';
+import { progressOf, phaseWeights } from '../../src/core/systems/helpers/progressHelpers';
+import { getRewardMultiplier, scaleReward } from '../../src/core/systems/formulas/rewardFormulas';
+import { processChoice } from '../../src/core/systems/choiceProcessor';
+import { findGlobalScalingIssues } from '../../src/core/systems/helpers/storyValidation';
+import { PACING_CONFIG, STAT_CHECK_CONFIG, REWARD_SCALE } from '../../src/core/config/engine_defaults';
+import { t } from './harness.mjs';
+
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
 const base = {
@@ -93,6 +90,3 @@ const outcomesOf = (e) => [...(e.choices ?? []), ...(e.nodes ?? []).flatMap((n) 
 const allContent = [...STORY.intros, ...STORY.checkpoints, ...STORY.random_events, ...STORY.tales];
 const stringsLeft = allContent.some((e) => outcomesOf(e).some((o) => ['exp', 'soul_delta', 'gold_delta'].some((k) => typeof o[k] === 'string')));
 t('no tier names are left unresolved in any content', !stringsLeft);
-
-console.log(fails ? `${fails} FAILED` : 'all passed');
-process.exit(fails ? 1 : 0);
