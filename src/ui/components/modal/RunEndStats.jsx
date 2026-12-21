@@ -1,4 +1,4 @@
-// Shared by EndingModal and GameOverModal.
+// Shared by RunResultsModal and GameOverModal.
 import { useGameStore } from '../../../core/store/gameStore';
 
 export function FinalStats() {

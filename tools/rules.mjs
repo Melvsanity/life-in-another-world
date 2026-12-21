@@ -28,7 +28,7 @@ import { FALLBACK_CONTENT } from '../src/content/fallback_content';
 const introId = STORY.intros[0].id;
 const base = {
   ...createRunState(), active_campaign: STORY, difficulty: 1, player_name: 'T', host_name: 'H', gems: 0,
-  leaderboard: [], seen_endings: [], seen_random_events: [], seen_tales: [],
+  leaderboard: [], seen_epilogues: [], seen_random_events: [], seen_tales: [],
   lifetime: INITIAL_LIFETIME, playthroughs_completed: 0, gold: 50, soul_essence: 20, purchased_tales: [],
 };
 // Pages are "answered" by default, as they are when the player reaches Continue.
@@ -47,7 +47,7 @@ let a = advancePage(s, PC, FB);
 t('soul 0 first time -> continue + warning', a.outcome === 'continue' && a.updates.soul_zero_warning === true);
 s = { ...s, ...a.updates, current_event: ev('random_event', 're_y'), event_history: [hist('re_x'), hist('re_y')], soul_essence: 0 };
 a = advancePage(s, PC, FB);
-t('soul still 0 next page -> game_over', a.outcome === 'game_over' && a.updates.game_over.reason === 'soul_depleted' && !!a.updates.current_failure_ending);
+t('soul still 0 next page -> game_over', a.outcome === 'game_over' && a.updates.game_over.reason === 'soul_depleted' && !!a.updates.current_failure_epilogue);
 s = { ...s, soul_essence: 5 };
 a = advancePage(s, PC, FB);
 t('soul recovered -> warning clears', a.outcome === 'continue' && a.updates.soul_zero_warning === false);
@@ -58,7 +58,7 @@ const endpointPhase = phases[phases.length - 1];
 s = { ...base, run_phases: phases, soul_essence: 0, soul_zero_warning: true, current_page: STORY.total_pages,
   current_event: ev(endpointPhase.type, endpointPhase.id), event_history: phases.map((p) => hist(p.id)) };
 a = advancePage(s, PC, FB);
-t('endpoint at soul 0 -> ending, not game over', a.outcome === 'ending' && !!a.updates.current_ending);
+t('endpoint at soul 0 -> ending, not game over', a.outcome === 'ending' && !!a.updates.current_epilogue);
 s = { ...s, ...a.updates };
 t('advance after the ending is a noop', advancePage(s, PC, FB).outcome === 'noop');
 
@@ -96,7 +96,7 @@ const adv = advancePage(p, PC, FB);
 const p2 = { ...p, ...adv.updates };
 t('advance moves exactly one page', adv.outcome === 'continue' && p2.current_page === 11);
 t('second advance is a noop', advancePage(p2, PC, FB).outcome === 'noop');
-t('engine does nothing after the run ended', advanceEngine({ ...p2, current_ending: { id: 'x' } }, PC, FB) === null);
+t('engine does nothing after the run ended', advanceEngine({ ...p2, current_epilogue: { id: 'x' } }, PC, FB) === null);
 
 // 6. Node hop stays on the same page
 const nodeEv = { id: 'nd_t', type: 'random_event', title: 'n', nodes: [

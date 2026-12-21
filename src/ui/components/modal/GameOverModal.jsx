@@ -6,7 +6,7 @@ import { FinalStats, ScoreBox } from './RunEndStats';
 import './modal.css';
 
 export default function GameOverModal({ gameOver }) {
-  const failure = useGameStore((s) => s.current_failure_ending);
+  const failure = useGameStore((s) => s.current_failure_epilogue);
   const exitRun = useGameStore((s) => s.exitRun);
   const overlay = useVariants(modalOverlay);
   const pop = useVariants(modalPop);

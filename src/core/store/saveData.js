@@ -8,14 +8,14 @@ const PROFILE_KEYS = [
   'player_name', 'name_setup_complete', 'joined_at', 'disclaimer_accepted', 'intro_seen',
   'playthroughs_completed', 'lifetime', 'difficulty',
   'animations_enabled', 'text_speed', 'font_size',
-  'leaderboard', 'seen_random_events', 'seen_tales', 'seen_endings',
+  'leaderboard', 'seen_random_events', 'seen_tales', 'seen_epilogues',
   'purchased_tales', 'gems',
 ];
 // The story object is large and content can change, so it is never saved; it is re-attached on load.
 const RUN_KEYS = Object.keys(INITIAL_RUN_STATE).filter((k) => k !== 'active_campaign' && k !== 'run_phases');
 
 const isResumable = (s) =>
-  Boolean(s.active_campaign && (s.current_event || s.pending_stat_points > 0) && !s.game_over && !s.current_ending);
+  Boolean(s.active_campaign && (s.current_event || s.pending_stat_points > 0) && !s.game_over && !s.current_epilogue);
 
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
@@ -26,6 +26,9 @@ export function partializeSave(state) {
 export function mergeSave(persisted, current) {
   const { run, ...profile } = persisted ?? {};
   const merged = { ...current, ...profile };
+  
+  // Old saves called the seen list `seen_endings`.
+  if (profile.seen_epilogues == null && Array.isArray(persisted?.seen_endings)) merged.seen_epilogues = persisted.seen_endings;
 
   // A bad saved difficulty would break check probabilities; fall back to the default.
   if (!Object.hasOwn(DIFFICULTY_CHECK_MODIFIERS, merged.difficulty)) merged.difficulty = 1;

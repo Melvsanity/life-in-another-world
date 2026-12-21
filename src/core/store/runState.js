@@ -33,9 +33,9 @@ export const INITIAL_RUN_STATE = {
   pending_roll_result: null,
 
   game_over: null,
-  current_ending: null,
-  current_epilogues: [],
-  current_failure_ending: null,
+  current_epilogue: null,
+  current_sub_epilogues: [],
+  current_failure_epilogue: null,
   current_run_gems_earned: 0,
   run_score: 0,
 };

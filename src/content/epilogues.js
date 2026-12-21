@@ -1,8 +1,8 @@
-// All ending text, written from the Riftkin's point of view (second person).
-// Main endings are chosen at the Endpoint from gold/soul/flags (the most specific condition wins;
-// ties go to the first entry). Epilogues are shown before the ending. Failure endings are game overs.
+// All epilogue text, written from the Riftkin's point of view (second person).
+// Epilogues are chosen at the Endpoint from gold/soul/flags (the most specific condition wins;
+// ties go to the first entry). Sub-Epilogues are shown after the Epilogue. Failure Epilogues are game overs.
 
-export const ENDINGS = [
+export const EPILOGUES = [
   {
     id: 'ending_default',
     title: 'Another Season',
@@ -40,7 +40,7 @@ export const ENDINGS = [
   },
 ];
 
-export const EPILOGUES = [
+export const SUB_EPILOGUES = [
   {
     id: 'epilogue_clean_books',
     title: 'Clean Books',
@@ -49,7 +49,7 @@ export const EPILOGUES = [
   },
 ];
 
-export const FAILURE_ENDINGS = [
+export const FAILURE_EPILOGUES = [
   {
     id: 'failure_soul_depleted',
     title: 'Hollowed Out',

@@ -57,10 +57,10 @@ export function validateStory(story, world = null) {
     if (!CHECKPOINT_TYPES.has(cp.type) || cp.type === 'main_intro') w(`Checkpoint '${cp.id}' has bad type '${cp.type}'.`);
   });
   if (cps[cps.length - 1]?.type !== 'main_endpoint') w('Last checkpoint should be main_endpoint.');
-  if (!(story.endings ?? []).some((e) => !e.condition || Object.keys(e.condition).length === 0)) w('No guaranteed default ending (empty condition).');
+  if (!(story.epilogues ?? []).some((e) => !e.condition || Object.keys(e.condition).length === 0)) w('No guaranteed default epilogue (empty condition).');
   const reason = GAME_OVER_REASON.SOUL_DEPLETED;
-  if (!(story.failure_endings ?? []).some((f) => f.condition?.reason == null || f.condition.reason === reason)) {
-    w(`No failure ending matches '${reason}'. Add one (a condition without a reason matches any).`);
+  if (!(story.failure_epilogues ?? []).some((f) => f.condition?.reason == null || f.condition.reason === reason)) {
+    w(`No failure epilogue matches '${reason}'. Add one (a condition without a reason matches any).`);
   }
 
   const all = [...intros, ...cps, ...(story.random_events ?? []), ...(story.tales ?? [])];

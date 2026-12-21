@@ -15,29 +15,29 @@ import { onTalePageEnd, rollTaleCooldown } from './taleTracker';
 import { findBestMatch, findAllMatches } from './endingMatcher';
 import { makeLeaderboardEntry } from './queries/leaderboardQueries';
 import { addFinishedRun, sumRunGains } from './helpers/lifetimeHelpers';
-import { getFailurePoints, getEndingPoints, EPILOGUE_POINTS, getDifficultyMultiplier, pointsToGems } from './formulas/pointFormulas';
+import { getFailurePoints, getEpiloguePoints, SUB_EPILOGUE_POINTS, getDifficultyMultiplier, pointsToGems } from './formulas/pointFormulas';
 import { EVENT_TYPE, GAME_OVER_REASON } from '../data/constants';
 
 const NOOP = { outcome: 'noop', updates: {} };
 
 function buildGameOver(state, fallback) {
   const reason = GAME_OVER_REASON.SOUL_DEPLETED;
-  const failure = findBestMatch(state.active_campaign.failure_endings, state, reason) ?? fallback?.defaultFailureEnding ?? null;
+  const failure = findBestMatch(state.active_campaign.failure_epilogues, state, reason) ?? fallback?.defaultFailureEpilogue ?? null;
   const score = state.run_score + Math.round(getFailurePoints(failure) * getDifficultyMultiplier(state.difficulty));
   const gems = pointsToGems(score);
-  const seen = [...state.seen_endings];
+  const seen = [...state.seen_epilogues];
   if (failure?.id && !seen.includes(failure.id)) seen.push(failure.id);
   return {
     outcome: 'game_over',
     updates: {
       run_score: score, current_run_gems_earned: gems, gems: state.gems + gems,
-      current_failure_ending: failure, game_over: { reason, page: state.current_page },
+      current_failure_epilogue: failure, game_over: { reason, page: state.current_page },
       current_event: null, pending_roll_result: null, current_page_history: [],
       leaderboard: [...state.leaderboard, makeLeaderboardEntry({
         playerName: state.player_name, hostName: state.host_name, difficulty: state.difficulty, pageReached: state.current_page,
         resultType: 'game_over', resultId: failure?.id ?? reason, finalScore: score,
       })],
-      seen_endings: seen,
+      seen_epilogues: seen,
     },
   };
 }
@@ -67,18 +67,18 @@ export function advancePage(state, pc, fallback) {
 
   // ── Endpoint: ending chosen from gold / soul / flags / stats ──
   if (resolvedCp?.type === EVENT_TYPE.ENDPOINT) {
-    const ending = findBestMatch(campaign.endings, state) ?? fallback?.defaultEnding ?? null;
-    const subs = findAllMatches(campaign.epilogues ?? [], state);
+    const ending = findBestMatch(campaign.epilogues, state) ?? fallback?.defaultEpilogue ?? null;
+    const subs = findAllMatches(campaign.sub_epilogues ?? [], state);
     const mult = getDifficultyMultiplier(state.difficulty);
-    const score = state.run_score + Math.round(getEndingPoints(ending) * mult) + Math.round(subs.length * EPILOGUE_POINTS * mult);
+    const score = state.run_score + Math.round(getEpiloguePoints(ending) * mult) + Math.round(subs.length * SUB_EPILOGUE_POINTS * mult);
     const gems = pointsToGems(score);
-    const seen = [...state.seen_endings];
+    const seen = [...state.seen_epilogues];
     [ending, ...subs].forEach((e) => { if (e?.id && !seen.includes(e.id)) seen.push(e.id); });
     return {
       outcome: 'ending',
       updates: {
         current_event: null, pending_roll_result: null, current_page_history: [],
-        current_ending: ending, current_epilogues: subs,
+        current_epilogue: ending, current_sub_epilogues: subs,
         current_run_gems_earned: gems, run_score: score, gems: state.gems + gems,
         playthroughs_completed: state.playthroughs_completed + 1,
         lifetime: addFinishedRun(state.lifetime, { score, ...sumRunGains(history) }),
@@ -86,7 +86,7 @@ export function advancePage(state, pc, fallback) {
           playerName: state.player_name, hostName: state.host_name, difficulty: state.difficulty, pageReached: state.current_page,
           resultType: 'ending', resultId: ending?.id ?? null, finalScore: score,
         })],
-        seen_endings: seen,
+        seen_epilogues: seen,
       },
     };
   }

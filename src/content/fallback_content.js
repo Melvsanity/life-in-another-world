@@ -11,6 +11,6 @@ export const FALLBACK_STUB = {
 export const FALLBACK_CONTENT = {
   poolEmptyEvent: POOL_EMPTY_EVENT,
   fallbackStub: FALLBACK_STUB,
-  defaultEnding: null,        // story.endings always contains an empty-condition default
-  defaultFailureEnding: null,
+  defaultEpilogue: null,        // story.epilogues always contains an empty-condition default
+  defaultFailureEpilogue: null,
 };

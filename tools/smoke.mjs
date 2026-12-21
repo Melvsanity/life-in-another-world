@@ -75,7 +75,7 @@ function run() {
     difficulty: 1, player_name: 'T', gems: 0,
     // Only HEAD ids are ever purchased: the rookie chain's later acts unlock through tale_rookie_1.
     purchased_tales: ['tale_midnight_customer', 'tale_rookie_1'],
-    seen_random_events: [], seen_tales: [], seen_endings: [], leaderboard: [], lifetime: INITIAL_LIFETIME, playthroughs_completed: 0,
+    seen_random_events: [], seen_tales: [], seen_epilogues: [], leaderboard: [], lifetime: INITIAL_LIFETIME, playthroughs_completed: 0,
   };
   const apply = (u) => { s = { ...s, ...u }; };
   const types = {};
@@ -129,7 +129,7 @@ function run() {
     if (a.outcome === 'ending' || a.outcome === 'game_over') {
       if (advanceEngine(s, PACING_CONFIG, FALLBACK_CONTENT) !== null) throw new Error('engine scheduled an event after the run ended');
       return {
-        outcome: a.outcome, page: s.current_page, ending: s.current_ending?.id ?? s.current_failure_ending?.id, types, cats, catsByPhase,
+        outcome: a.outcome, page: s.current_page, ending: s.current_epilogue?.id ?? s.current_failure_epilogue?.id, types, cats, catsByPhase,
         history: s.event_history.map((h) => h.id),
         start, seenAt, discAt, talePages, chains: s.chains, intro: intro.id, pages, score: s.run_score, gems: s.current_run_gems_earned,
         end: { level: s.level, soul: s.soul_essence, gold: s.gold },

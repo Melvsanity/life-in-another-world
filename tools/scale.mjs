@@ -17,7 +17,7 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
 const base = {
   ...createRunState(), active_campaign: STORY, difficulty: 1, player_name: 'T', host_name: 'H', gems: 0,
-  leaderboard: [], seen_endings: [], seen_random_events: [], seen_tales: [],
+  leaderboard: [], seen_epilogues: [], seen_random_events: [], seen_tales: [],
   lifetime: INITIAL_LIFETIME, playthroughs_completed: 0, gold: 50, soul_essence: 50, purchased_tales: [],
 };
 const BLEND = PACING_CONFIG.phaseBlend;

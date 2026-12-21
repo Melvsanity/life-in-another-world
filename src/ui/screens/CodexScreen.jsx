@@ -1,4 +1,4 @@
-// Codex: one scroll, three sections (Endings, Epilogues, Game Overs).
+// Codex: one scroll, three sections (Epilogues, Sub-Epilogues, Game Overs).
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -9,23 +9,23 @@ import { useVariants } from '../../hooks/useVariants';
 import './CodexScreen.css';
 
 const KIND_META = {
-  main: { label: 'ENDING', icon: 'ti-book-2' },
-  epilogue: { label: 'EPILOGUE', icon: 'ti-sparkles' },
+  main: { label: 'EPILOGUE', icon: 'ti-book-2' },
+  sub_epilogue: { label: 'SUB-EPILOGUE', icon: 'ti-sparkles' },
   failure: { label: 'GAME OVER', icon: 'ti-skull' },
 };
 const SECTIONS = [
-  { kind: 'main', label: 'ENDINGS' },
-  { kind: 'epilogue', label: 'EPILOGUES' },
+  { kind: 'main', label: 'EPILOGUES' },
+  { kind: 'sub_epilogue', label: 'SUB-EPILOGUES' },
   { kind: 'failure', label: 'GAME OVERS' },
 ];
 
 export default function CodexScreen() {
-  const seen_endings = useGameStore((s) => s.seen_endings);
+  const seen_epilogues = useGameStore((s) => s.seen_epilogues);
   const [selected, setSelected] = useState(null);
   const grid = useVariants(staggerGrid);
   const item = useVariants(gridItem);
   const endings = useMemo(() => getAllEndings(), []);
-  const seen = useMemo(() => getSeenEndingIds(seen_endings), [seen_endings]);
+  const seen = useMemo(() => getSeenEndingIds(seen_epilogues), [seen_epilogues]);
 
   const found = endings.filter((e) => seen.has(e.id)).length;
   const pct = endings.length ? Math.round((found / endings.length) * 100) : 0;
@@ -34,7 +34,7 @@ export default function CodexScreen() {
     <div className="codex-screen">
       <div className="codex-panel">
         <div className="codex-summary">
-          <div className="codex-summary-row"><span className="codex-summary-label">ENDINGS</span><span className="codex-summary-count">{found} / {endings.length}</span></div>
+          <div className="codex-summary-row"><span className="codex-summary-label">EPILOGUES</span><span className="codex-summary-count">{found} / {endings.length}</span></div>
           <div className="codex-bar" role="progressbar" aria-valuemin={0} aria-valuemax={endings.length} aria-valuenow={found}><i style={{ width: `${pct}%` }} /></div>
         </div>
 

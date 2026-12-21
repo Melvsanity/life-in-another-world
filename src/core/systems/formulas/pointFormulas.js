@@ -6,8 +6,8 @@ export const POINTS_CONFIG = {
   main_checkpoint: { narrative: 8, success: 12, criticalSuccess: 18, failure: 4 },
   main_endpoint: { narrative: 15, success: 20, criticalSuccess: 30, failure: 8 },
 };
-export const DEFAULT_ENDING_POINTS = 30;
-export const EPILOGUE_POINTS = 15;
+export const DEFAULT_EPILOGUE_POINTS = 30;
+export const SUB_EPILOGUE_POINTS = 15;
 export const DEFAULT_FAILURE_POINTS = 15;
 export const DIFFICULTY_MULTIPLIER = { 1: 1.0, 2: 1.5, 3: 2.0 };
 export const GEM_CONVERSION_RATE = 100;
@@ -21,7 +21,7 @@ export function computeChoicePoints(eventType, rollResult) {
   if (rollResult.outcome === 'critical_failure') return 0;
   return t.failure;
 }
-export const getEndingPoints = (e) => e?.points ?? DEFAULT_ENDING_POINTS;
+export const getEpiloguePoints = (e) => e?.points ?? DEFAULT_EPILOGUE_POINTS;
 export const getFailurePoints = (e) => e?.points ?? DEFAULT_FAILURE_POINTS;
 export const getDifficultyMultiplier = (d) => DIFFICULTY_MULTIPLIER[d] ?? 1.0;
 export const pointsToGems = (points) => Math.floor(points / GEM_CONVERSION_RATE);

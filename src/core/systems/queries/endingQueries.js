@@ -1,12 +1,12 @@
 // src/core/systems/queries/endingQueries.js
-// Ending lookups + Codex lists (codexQueries merged in). kind: 'main' | 'epilogue' | 'failure'
+// Ending lookups + Codex lists (codexQueries merged in). kind: 'main' | 'sub_epilogue' | 'failure'
 import { STORY } from '../../data/content_registry';
 
 let _index = null;
 function getIndex() {
   if (_index) return _index;
   _index = new Map();
-  for (const [kind, pool] of [['main', STORY.endings], ['epilogue', STORY.epilogues], ['failure', STORY.failure_endings]]) {
+  for (const [kind, pool] of [['main', STORY.epilogues], ['sub_epilogue', STORY.sub_epilogues], ['failure', STORY.failure_epilogues]]) {
     for (const e of pool ?? []) if (!_index.has(e.id)) _index.set(e.id, { ...e, kind });
   }
   return _index;

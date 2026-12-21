@@ -46,7 +46,7 @@ export const useGameStore = create(
         const n = Number(d);
         if (Object.hasOwn(DIFFICULTY_CHECK_MODIFIERS, n)) set({ difficulty: n });
       },
-      leaderboard: [], seen_random_events: [], seen_tales: [], seen_endings: [],
+      leaderboard: [], seen_random_events: [], seen_tales: [], seen_epilogues: [],
 
       // Preferences
       animations_enabled: true, setAnimationsEnabled: (v) => set({ animations_enabled: v }),

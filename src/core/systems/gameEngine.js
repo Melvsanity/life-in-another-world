@@ -8,7 +8,7 @@ import { auditChains } from './taleTracker';
 // Before scheduling, broken chains are closed and reported (taleTracker.auditChains), so a chain that can no longer
 // continue can never hold the run open forever.
 export function advanceEngine(state, pacingConfig, fallback) {
-  if (state.game_over || state.current_ending || state.current_failure_ending) return null;
+  if (state.game_over || state.current_epilogue || state.current_failure_epilogue) return null;
   if (state.current_event) return null;
 
   const audit = auditChains(state, pacingConfig);

@@ -1,19 +1,19 @@
 // src/content/story_builder.js
 // Assembles the single story object (held in the store as active_campaign) from the content files.
-// Endings live in endings.js; intros, checkpoints and the endpoint in story/main_story.js.
+// Epilogues live in epilogues.js; intros, checkpoints and the endpoint in story/main_story.js.
 // Types are tagged here, so content files never write `type`.
 import { RANDOM_EVENTS } from './story/random_events';
 import { TALES } from './story/tales';
 import { INTROS, CHECKPOINTS, ENDPOINT } from './story/main_story';
 import { LOCATIONS, PHASES, WORLD } from './story/world';
-import { ENDINGS, EPILOGUES, FAILURE_ENDINGS } from './endings';
+import { EPILOGUES, SUB_EPILOGUES, FAILURE_EPILOGUES } from './epilogues';
 import { validateStory } from '../core/systems/helpers/storyValidation';
 import { expandEvent, resolveTiers, stampChains } from '../core/systems/helpers/storyExpand';
 import { REWARD_TIERS } from '../core/config/engine_defaults';
 import { EVENT_TYPE } from '../core/data/constants';
 
 // One source for the run length: it sets story.total_pages and turns every phase / window fraction into pages.
-const TOTAL_PAGES = 100;
+const TOTAL_PAGES = 10;
 
 // Chained tales: a member (has chain_head) is owned when its head is. If the head is free by default,
 // isOwned can't see the head, so the member copies that flag here.
@@ -44,9 +44,9 @@ export const MERCHANT_STORY = {
     ...(t.chain_head && headFree.has(t.chain_head) ? { owned_by_default: true } : {}),
     type: EVENT_TYPE.TALE,
   }))),
-  endings: ENDINGS,
   epilogues: EPILOGUES,
-  failure_endings: FAILURE_ENDINGS,
+  sub_epilogues: SUB_EPILOGUES,
+  failure_epilogues: FAILURE_EPILOGUES,
 };
 
 validateStory(MERCHANT_STORY, WORLD);
