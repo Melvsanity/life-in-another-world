@@ -78,7 +78,7 @@
 
 .segment-text {
   margin: 0 0 8px;
-  font-family: var(--font-sans);
+  font-family: var(--font-story);
   font-size: var(--event-font-size, var(--text-13));
   line-height: 1.7;
   color: var(--color-text-secondary);
@@ -87,16 +87,15 @@
   margin: 0 0 8px;
   height: 8px;
 }
-/* TODO: component CSS should use semantic tokens move to tokens.css */
 .segment-text .dialogue {
-  color: #f2d27a;
+  color: var(--color-dialogue);
 }
 
 /* ── Roll verdict + reward tags ── */
 .roll-badge {
   margin: 14px 0;
   text-align: left;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-14);
   font-weight: 700;
   letter-spacing: 2px;
@@ -109,7 +108,7 @@
   padding: 4px 9px;
   border: 1px solid currentColor;
   border-radius: var(--radius-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -119,7 +118,7 @@
 /* ── Page counter ── */
 .page-counter {
   text-align: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-12);
   font-weight: 500;
   letter-spacing: 2px;
@@ -158,7 +157,7 @@
   flex-shrink: 0;
 }
 .choice-label {
-  font-family: var(--font-sans);
+  font-family: var(--font-story);
   font-size: var(--text-13);
   color: var(--color-text-secondary);
   line-height: 1.4;
@@ -166,7 +165,7 @@
 
 .choice-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .choice-body .choice-label { flex: none; }
-.choice-check { font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 1px; color: var(--color-text-muted); }
+.choice-check { font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 1px; color: var(--color-text-muted); }
 .choice-check.is-high { color: var(--color-success-alt); }
 .choice-check.is-mid  { color: var(--color-accent); }
 .choice-check.is-low  { color: var(--color-danger); }
@@ -185,7 +184,7 @@
   background: transparent;
   border: 1px solid rgba(var(--token-orange-rgb), 0.35);
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-11);
   letter-spacing: 3px;
   padding: 10px 22px;
@@ -197,7 +196,15 @@
   background: rgba(var(--token-orange-rgb), 0.1);
 }
 
-.epilogue-label { margin-bottom: 8px; text-align: center; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 2px; color: var(--color-text-muted); }
-.epilogue-skip { display: block; margin: 10px auto 0; padding: 4px 8px; background: none; border: none; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 1.5px; color: var(--color-text-muted); cursor: pointer; }
+.epilogue-label { margin-bottom: 8px; text-align: center; font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 2px; color: var(--color-text-muted); }
+.epilogue-skip { display: block; margin: 10px auto 0; padding: 4px 8px; background: none; border: none; font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 1.5px; color: var(--color-text-muted); cursor: pointer; }
 
 .tw-hidden { visibility: hidden; }
+
+/* ── Disabled choices and costs ── */
+.choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.choice-btn:disabled:hover { background: rgba(var(--token-black-rgb), 0.6); border-color: var(--color-border-soft); }
+.choice-cost { display: inline-flex; gap: 6px; flex-shrink: 0; align-self: center; font-family: var(--font-ui); font-size: var(--text-11); font-weight: 700; }
+.choice-cost i { margin-right: 2px; }
+.cost-gold { color: var(--color-gold); }
+.cost-soul { color: var(--color-soul-light); }

@@ -1,17 +1,17 @@
 /* src/ui/screens/AnthologyScreen.css
-   Semantic tokens only (plus the sanctioned rgb triplets). Titles use --font-sans; labels and buttons use --font-mono. */
+   Semantic tokens only (plus the sanctioned rgb triplets). Titles use --font-story; labels and buttons use --font-ui. */
 
-.anthology-screen { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; overflow-x: clip; scrollbar-width: none; font-family: var(--font-sans); }
+.anthology-screen { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; overflow-x: clip; scrollbar-width: none; font-family: var(--font-story); }
 .anthology-screen::-webkit-scrollbar { display: none; }
 .anth-panel { display: flex; flex-direction: column; gap: 10px; }
 
 /* ── Progress strip ── */
-.anth-prog { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: var(--text-11); letter-spacing: 1px; }
+.anth-prog { display: flex; align-items: center; gap: 10px; font-family: var(--font-ui); font-size: var(--text-11); letter-spacing: 1px; }
 .anth-prog-label { color: var(--color-text-muted); }
 .anth-prog-count { color: var(--color-accent); font-weight: 700; }
 .anth-prog-bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(var(--token-white-rgb), 0.07); overflow: hidden; }
 .anth-prog-bar i { display: block; height: 100%; border-radius: 3px; background: var(--color-accent); transition: width 0.3s ease; }
-.anth-pool-note { margin: 0; font-family: var(--font-mono); font-size: var(--text-10); color: var(--color-text-muted); }
+.anth-pool-note { margin: 0; font-family: var(--font-ui); font-size: var(--text-10); color: var(--color-text-muted); }
 .anth-empty-note { margin: 0; padding: 24px 16px; text-align: center; font-size: var(--text-13); color: var(--color-text-muted); }
 
 /* ── Grid of square blocks ── */
@@ -24,11 +24,11 @@
 .anth-block.locked .anth-media img { filter: grayscale(0.9) brightness(0.5); }
 .anth-block.excluded .anth-media img { opacity: 0.35; }
 .anth-lock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: var(--text-24); color: var(--color-text-secondary); }
-.anth-badge { position: absolute; top: 5px; right: 5px; padding: 2px 6px; font-family: var(--font-mono); font-size: var(--text-9); letter-spacing: 1px; color: var(--color-text-primary); background: var(--color-bg-app); border-radius: var(--radius-3); }
+.anth-badge { position: absolute; top: 5px; right: 5px; padding: 2px 6px; font-family: var(--font-ui); font-size: var(--text-9); letter-spacing: 1px; color: var(--color-text-primary); background: var(--color-bg-app); border-radius: var(--radius-3); }
 .anth-block-title { margin: 0; font-size: var(--text-12); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
 
 /* ── Price / toggle button ── */
-.anth-btn { flex-shrink: 0; min-height: 36px; font-family: var(--font-mono); font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border-soft); border-radius: var(--radius-6); cursor: pointer; }
+.anth-btn { flex-shrink: 0; min-height: 36px; font-family: var(--font-ui); font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border-soft); border-radius: var(--radius-6); cursor: pointer; }
 .anth-btn.buy { color: var(--color-accent); border-color: var(--color-accent); background: var(--glow-sm); }
 .anth-btn.on { color: var(--color-success-alt); border-color: var(--color-success-alt); }
 .anth-btn:disabled { color: var(--color-text-disabled); background: var(--color-bg-disabled); border-color: var(--color-border-locked); cursor: not-allowed; }
@@ -37,3 +37,9 @@
 @media (prefers-reduced-motion: reduce) {
   .anth-prog-bar i { transition: none; }
 }
+
+/* ── Summary banner ── */
+.anth-summary { display: flex; align-items: center; justify-content: space-between; padding: 14px; flex-shrink: 0; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-mid); border-radius: var(--radius-12); }
+.anth-summary-title { margin: 0; font-size: var(--text-16); font-weight: 600; color: var(--color-text-primary); }
+.anth-summary-sub { margin: 2px 0 0; font-family: var(--font-ui); font-size: var(--text-11); color: var(--color-accent); }
+.anth-summary-icon { font-size: var(--text-26); color: var(--color-accent); }

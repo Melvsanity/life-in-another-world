@@ -1,7 +1,7 @@
 /* src/App.css */
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body { font-family: var(--font-mono); background: var(--color-bg-app); color: var(--color-text-primary); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-ui); background: var(--color-bg-app); color: var(--color-text-primary); -webkit-font-smoothing: antialiased; }
 button, input { font-family: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 ::-webkit-scrollbar { width: 6px; }
@@ -12,3 +12,7 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 640px) {
   .app-root > * { border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.08); height: 90vh; }
 }
+
+/* No pull-to-refresh bounce or double-tap zoom */
+html, body { overscroll-behavior: none; }
+button { touch-action: manipulation; }

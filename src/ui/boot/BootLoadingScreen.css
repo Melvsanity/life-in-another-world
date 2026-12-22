@@ -93,7 +93,7 @@
 .ls-load-text,
 .ls-load-pct {
   margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-ui, ui-monospace, monospace);
   font-size: var(--text-11, 11px);
   letter-spacing: 2px;
   color: var(--ls-gold);

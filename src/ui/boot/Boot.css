@@ -61,14 +61,14 @@
   transform: rotate(-5deg); 
 }
 .disc-stamp-num { 
-  font-family: var(--font-mono); 
+  font-family: var(--font-ui); 
   font-size: 32px; 
   font-weight: 700; 
   line-height: 1; 
 }
 .disc-stamp-sub { 
   margin-top: 3px; 
-  font-family: var(--font-mono); 
+  font-family: var(--font-ui); 
   font-size: var(--text-9); 
   letter-spacing: 4px; 
 }
@@ -76,14 +76,14 @@
 /* ── Text Elements ── */
 .disc-eyebrow {
   margin-bottom: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   letter-spacing: 3px;
   color: var(--color-text-muted);
 }
 .disc-title {
   margin: 0 0 16px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-16);
   font-weight: 800;
   letter-spacing: 2px;
@@ -92,7 +92,7 @@
 }
 .disc-text {
   margin: 0 0 10px;
-  font-family: var(--font-sans);
+  font-family: var(--font-story);
   font-size: var(--text-14);
   line-height: 1.65;
   color: var(--color-text-body);
@@ -111,7 +111,7 @@
 }
 .disc-terms { 
   margin: 0 0 10px; 
-  font-family: var(--font-sans); 
+  font-family: var(--font-story); 
   font-size: var(--text-11); 
   line-height: 1.6; 
   color: var(--color-text-muted); 
@@ -128,7 +128,7 @@
 }
 .disc-hint { 
   margin: 0 0 10px; 
-  font-family: var(--font-sans); 
+  font-family: var(--font-story); 
   font-size: var(--text-12); 
   color: var(--color-text-secondary); 
 }
@@ -138,7 +138,7 @@
   width: 100%;
   min-height: 50px;
   overflow: hidden;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-12);
   font-weight: 700;
   letter-spacing: 2px;

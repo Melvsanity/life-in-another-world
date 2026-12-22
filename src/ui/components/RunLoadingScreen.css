@@ -11,7 +11,7 @@
 
 /* Stage */
 .ld-stage { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 56px 28px 64px; }
-.ld-label { font-family: var(--font-mono); font-size: var(--text-13); letter-spacing: 3px; color: var(--color-accent); text-align: center; }
+.ld-label { font-family: var(--font-ui); font-size: var(--text-13); letter-spacing: 3px; color: var(--color-accent); text-align: center; }
 .ld-ellipsis { display: inline-block; clip-path: inset(0 100% 0 0); animation: ld-dots 1.2s steps(4) infinite; }
 @keyframes ld-dots { to { clip-path: inset(0 0 0 0); } }
 
@@ -19,14 +19,14 @@
 .ld-seg i { flex: 1; height: 14px; background: var(--color-border-neutral); transition: background 0.15s ease; }
 .ld-seg i.is-on { background: var(--color-accent); }
 
-.ld-meta { display: flex; justify-content: space-between; width: 220px; font-family: var(--font-mono); font-size: var(--text-10); letter-spacing: 2px; color: var(--color-text-muted); }
+.ld-meta { display: flex; justify-content: space-between; width: 220px; font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 2px; color: var(--color-text-muted); }
 .ld-pct { color: var(--color-accent); letter-spacing: 1px; }
 
 /* Host reveal */
 .ld-host { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px; min-height: 52px; opacity: 0; transform: translateY(6px); transition: opacity 0.45s ease, transform 0.45s ease; }
 .ld-host.is-shown { opacity: 1; transform: none; }
-.ld-host-tag { font-family: var(--font-mono); font-size: var(--text-9); letter-spacing: 4px; color: var(--color-soul-light); }
-.ld-host-name { font-family: var(--font-sans); font-size: var(--text-20); font-weight: 700; color: var(--color-text-primary); text-align: center; }
+.ld-host-tag { font-family: var(--font-ui); font-size: var(--text-9); letter-spacing: 4px; color: var(--color-soul-light); }
+.ld-host-name { font-family: var(--font-story); font-size: var(--text-20); font-weight: 700; color: var(--color-text-primary); text-align: center; }
 
 .ld-root.is-static .ld-host { transition: none; }
 

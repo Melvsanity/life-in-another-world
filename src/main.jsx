@@ -1,5 +1,5 @@
 // src/main.jsx
-// Order matters: tokens -> theme -> app/component CSS -> additions (last, so it can override).
+// Order matters: fonts -> tokens -> theme -> app/component CSS.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './ui/style/fonts.css';
@@ -8,7 +8,6 @@ import './ui/style/tokens.css';
 import './ui/style/theme.css';
 import App from './App';
 import '@tabler/icons-webfont/dist/tabler-icons.min.css';
-import './ui/style/additions.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

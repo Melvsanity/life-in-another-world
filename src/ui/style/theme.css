@@ -1,6 +1,6 @@
-/* src/screens/style/theme.css
+/* src/ui/style/theme.css
    Semantic tokens. Component CSS should reference ONLY these (--color-*,
-   --glow-*, --font-mono/--font-sans), never tokens.css's --token-*
+   --glow-*, --font-ui/--font-story), never tokens.css's --token-*
    primitives directly (except the three rgb triplets, for rgba() alpha
    composition). Import order: tokens.css, then this file, then component
    CSS — see main.jsx.
@@ -115,9 +115,16 @@
   --color-tier-silver: var(--token-silver);
   --color-tier-bronze: var(--token-bronze);
 
+  /* ── Currency, event types, dialogue ── */
+  --color-gold: var(--token-currency-gold);
+  --color-gem: var(--token-gem);
+  --color-type-random: var(--token-type-random);
+  --color-type-tale: var(--token-type-tale);
+  --color-dialogue: var(--token-dialogue);
+
   /* ── Typography ── */
-  --font-mono: var(--token-font-mono);
-  --font-sans: var(--token-font-sans);
+  --font-ui: var(--token-font-ui);
+  --font-story: var(--token-font-story);
   --font-title: var(--token-font-title);
 }
 

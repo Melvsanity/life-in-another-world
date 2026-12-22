@@ -16,7 +16,7 @@
   border: 1px solid var(--color-toast-border);
   border-radius: var(--radius-4);
   color: var(--color-toast-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-11);
   font-weight: 800;
   letter-spacing: 2px;
@@ -55,7 +55,7 @@
   border: 1px solid color-mix(in srgb, var(--color-toast-border) 45%, transparent);
   border-radius: var(--radius-12);
   box-shadow: 0 12px 40px rgba(var(--token-black-rgb), 0.55);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   animation: dev-modal-in 0.2s ease-out;
 }
 @keyframes dev-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
@@ -90,7 +90,7 @@
   justify-content: center;
   gap: 6px;
   padding: 10px 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -151,7 +151,7 @@
   gap: 2px;
   min-height: 46px;
   padding: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   color: var(--color-text-secondary);
   background: var(--color-bg-inset);
   border: 1px solid var(--color-border-card);
@@ -175,7 +175,7 @@
   min-width: 0;
   height: 40px;
   padding: 0 10px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-16);
   color: var(--color-text-bright);
   background: var(--color-bg-app);
@@ -187,7 +187,7 @@
 .dev-btn {
   min-height: 40px;
   padding: 0 14px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   font-weight: 800;
   letter-spacing: 2px;
@@ -209,7 +209,7 @@
 .dev-seg button {
   flex: 1;
   height: 36px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   letter-spacing: 1px;
   color: var(--color-text-muted);
@@ -273,7 +273,7 @@
   height: 40px;
   padding: 0 10px;
   text-align: left;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-12);
   color: var(--color-text-dim);
   background: var(--color-bg-app);
@@ -312,7 +312,7 @@
   flex: 1;
   min-width: 0;
   height: 40px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-16);
   color: var(--color-text-bright);
   background: none;
@@ -331,7 +331,7 @@
   width: 100%;
   padding: 10px;
   text-align: left;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-12);
   color: var(--color-text-secondary);
   background: transparent;
@@ -379,7 +379,7 @@
   color: var(--color-text-dim);
 }
 .dev-search:focus-within { border-color: var(--color-toast-border); }
-.dev-search input { flex: 1; min-width: 0; height: 38px; font-family: var(--font-mono); font-size: var(--text-16); color: var(--color-text-bright); background: none; border: none; outline: none; }
+.dev-search input { flex: 1; min-width: 0; height: 38px; font-family: var(--font-ui); font-size: var(--text-16); color: var(--color-text-bright); background: none; border: none; outline: none; }
 .dev-search button { display: flex; padding: 8px; color: var(--color-text-dim); background: none; border: none; cursor: pointer; }
 .dev-icon-btn {
   width: 40px;
@@ -400,7 +400,7 @@
 .dev-pchip {
   flex: none;
   padding: 6px 10px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   letter-spacing: 1px;
   color: var(--color-text-muted);
@@ -417,7 +417,7 @@
   width: 100%;
   padding: 9px 0;
   text-align: left;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   color: var(--color-text-secondary);
   background: none;
   border: none;

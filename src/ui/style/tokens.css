@@ -1,4 +1,4 @@
-/* src/screens/style/tokens.css
+/* src/ui/style/tokens.css
    Raw design primitives. Two kinds live here:
 
    1. Color primitives (--token-*) — theme-agnostic values. NEVER reference
@@ -8,8 +8,8 @@
       sanctioned exception — component CSS may use them directly via
       rgba(var(--token-orange-rgb), X) for alpha-channel glows/overlays.
 
-   2. Typography / radius scale (--text-N, --radius-N) and --font-mono /
-      --font-sans — safe to reference directly from component CSS.
+   2. Typography / radius scale (--text-N, --radius-N) and --font-ui /
+      --font-story — safe to reference directly from component CSS.
 */
 
 :root {
@@ -102,9 +102,16 @@
    --token-silver: #c0c0c0;
    --token-bronze: #cd7f32;
 
+   /* ── Currency, event types, dialogue ── */
+   --token-currency-gold: #f5c518;
+   --token-gem: #5ad1ff;
+   --token-type-random: #c4c4d0;
+   --token-type-tale: #5a9bff;
+   --token-dialogue: #f2d27a;
+
    /* ── Font ── */
-   --token-font-mono: 'Pixelify Sans', 'Courier New', monospace; /* interface */
-   --token-font-sans: 'Alegreya', Georgia, serif;                /* story text */
+   --token-font-ui: 'Pixelify Sans', 'Courier New', monospace; /* interface */
+   --token-font-story: 'Alegreya', Georgia, serif;                /* story text */
    --token-font-title: 'Pixelify Sans', 'Courier New', monospace; /* event titles */
 
    /* ── Type scale ── */
@@ -122,6 +129,8 @@
    --text-20: 20px;
    --text-24: 24px;
    --text-26: 26px;
+   --text-28: 28px;
+   --text-32: 32px;
    --text-36: 36px;
    --text-40: 40px;
    --text-42: 42px;
@@ -134,6 +143,7 @@
    --radius-3: 3px;
    --radius-4: 4px;
    --radius-6: 6px;
+   --radius-8: 8px;
    --radius-10: 10px;
    --radius-12: 12px;
    --radius-full: 50%;

@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   max-width: 600px;
   padding: 20px 16px 24px;
   margin: 0 auto;
@@ -16,7 +16,7 @@
 .sp-group-title {
   margin: 0;
   padding-bottom: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   font-weight: 700;
   letter-spacing: 2.5px;
@@ -106,7 +106,7 @@
 .sp-speed-group { flex-shrink: 0; display: flex; gap: 5px; }
 .sp-speed-btn {
   padding: 6px 10px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-9);
   font-weight: 800;
   letter-spacing: 1px;
@@ -128,7 +128,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-14);
   font-weight: 800;
   background: var(--color-bg-app);
@@ -146,7 +146,7 @@
 .sp-danger-btn {
   flex-shrink: 0;
   padding: 8px 14px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--text-10);
   font-weight: 800;
   letter-spacing: 1px;
