@@ -3,7 +3,6 @@
 import { useGameStore } from '../../../core/store/gameStore';
 import { DEFAULT_PLAYER_NAME } from '../../../core/systems/helpers/playerGen';
 import ModalShell from './ModalShell';
-import './modal.css';
 
 const NUMERALS = { 1: 'I', 2: 'II', 3: 'III' };
 const COPY = {
@@ -19,7 +18,7 @@ export default function RunStartModal({ onClose }) {
   const player_name = useGameStore((s) => s.player_name);
 
   return (
-    <ModalShell onClose={onClose} labelledBy="sr-title" className="sr-panel">
+    <ModalShell onClose={onClose} labelledBy="sr-title" panelClass="modal-panel sr-panel" closeClass="modal-close">
       <div className="sr-head">
         <div className="sr-form">NEW JOURNEY</div>
         <h2 className="sr-title" id="sr-title">Find a New Host</h2>

@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { STAT_LIMITS } from '../../../core/config/engine_defaults';
 import { useGameStore } from '../../../core/store/gameStore';
-import { modalOverlay, modalPop } from '../motionVariants';
+import { STAT_LIMITS } from '../../../core/config/engine_defaults';
 import StatAllocationCard from '../StatAllocationCard';
-import { useVariants } from '../../../hooks/useVariants';
-import './modal.css';
+import ModalShell from './ModalShell';
 
 const EMPTY = { str: 0, cha: 0, int: 0, vit: 0 };
 
@@ -17,17 +14,13 @@ export default function LevelUpModal() {
   const room = Object.values(snap.stats).reduce((a, v) => a + Math.max(0, STAT_LIMITS.max - v), 0);
   const budget = Math.min(snap.points, room);
   const remaining = budget - Object.values(deltas).reduce((a, v) => a + v, 0);
-  const overlay = useVariants(modalOverlay);
-  const pop = useVariants(modalPop);
 
   return (
-    <motion.div className="rm-backdrop" variants={overlay} initial="initial" animate="animate" exit="exit">
-      <motion.div className="rm-panel" variants={pop} initial="initial" animate="animate" exit="exit">
-        <p className="rm-title">Level Up</p>
-        <p className="rm-subtitle">LEVEL {snap.level} - {snap.points} STAT POINTS</p>
-        <StatAllocationCard stats={snap.stats} deltas={deltas} onChange={setDeltas} budget={budget} />
-        <button className="rm-btn" onClick={() => applyLevelUp(deltas)} disabled={remaining > 0}>{remaining > 0 ? `ALLOCATE ${remaining} MORE` : 'CONTINUE'}</button>
-      </motion.div>
-    </motion.div>
+    <ModalShell labelledBy="lu-title" backdropClass="rm-backdrop" panelClass="rm-panel">
+      <p className="rm-title" id="lu-title">Level Up</p>
+      <p className="rm-subtitle">LEVEL {snap.level} - {snap.points} STAT POINTS</p>
+      <StatAllocationCard stats={snap.stats} deltas={deltas} onChange={setDeltas} budget={budget} />
+      <button className="rm-btn" onClick={() => applyLevelUp(deltas)} disabled={remaining > 0}>{remaining > 0 ? `ALLOCATE ${remaining} MORE` : 'CONTINUE'}</button>
+    </ModalShell>
   );
 }
