@@ -2,6 +2,8 @@
 // Order matters: tokens -> theme -> app/component CSS -> additions (last, so it can override).
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import './ui/style/fonts.css';
+import './ui/style/tokens.css';
 import './ui/style/tokens.css';
 import './ui/style/theme.css';
 import App from './App';

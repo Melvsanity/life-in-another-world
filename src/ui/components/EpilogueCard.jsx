@@ -68,8 +68,8 @@ export default function EpilogueCard() {
             {!isLast && <button className="epilogue-skip" onClick={() => setShowResults(true)}>SKIP TO RESULTS</button>}
           </div>
         )}
+        <div ref={endRef} />
       </div>
-      <div ref={endRef} />
       <AnimatePresence>{showResults && <RunResultsModal key="results" />}</AnimatePresence>
     </>
   );

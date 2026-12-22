@@ -1,10 +1,13 @@
 // Controlled: LevelUpModal owns the allocation. Display-only `stats`.
+import { STAT_LIMITS } from '../../core/config/engine_defaults';
+
 const ORDER = ['str', 'cha', 'int', 'vit'];
 const LABELS = { str: 'STR', cha: 'CHA', int: 'INT', vit: 'VIT' };
 
 export default function StatAllocationCard({ stats, deltas, onChange, budget }) {
   const remaining = budget - Object.values(deltas).reduce((a, v) => a + v, 0);
   const adjust = (stat, dir) => {
+    if (dir > 0 && (stats[stat] ?? 2) + deltas[stat] >= STAT_LIMITS.max) return;
     const next = deltas[stat] + dir;
     if (next < 0 || (dir > 0 && remaining <= 0)) return;
     onChange({ ...deltas, [stat]: next });
@@ -21,7 +24,7 @@ export default function StatAllocationCard({ stats, deltas, onChange, budget }) 
             <div className="rm-stat-controls">
               <button type="button" className="rm-stat-btn" onClick={() => adjust(stat, -1)} disabled={d <= 0} aria-label={`Decrease ${LABELS[stat]}`}>−</button>
               <span className="rm-stat-value">+{d}</span>
-              <button type="button" className="rm-stat-btn" onClick={() => adjust(stat, 1)} disabled={remaining <= 0} aria-label={`Increase ${LABELS[stat]}`}>+</button>
+              <button type="button" className="rm-stat-btn" onClick={() => adjust(stat, 1)} disabled={remaining <= 0 || cur + d >= STAT_LIMITS.max} aria-label={`Increase ${LABELS[stat]}`}>+</button>
             </div>
           </div>
         );

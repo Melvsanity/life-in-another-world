@@ -1,7 +1,6 @@
 /* src/ui/screens/TitleScreen.css */
 .title-screen {
   width: 100%;
-  min-height: 100dvh;
   height: 100%;
   background: var(--color-bg-app);
   position: relative;
@@ -95,20 +94,9 @@
   opacity: 0.7;
 }
 
-.title-main {
-  font-size: clamp(48px, 14vw, 72px);
-  font-weight: 800;
-  line-height: 0.95;
-  margin: 0;
-  letter-spacing: -2px;
-}
-.title-life { color: var(--color-text-primary); }
-.title-after { color: var(--color-text-secondary); }
-.title-midnight {
-  color: var(--color-accent);
-  display: block;
-  font-style: italic;
-}
+.title-main { font-size: clamp(30px, 9.5vw, 48px); font-weight: 800; line-height: 1.05; margin: 0; letter-spacing: -1px; }
+.title-line-1 { display: block; color: var(--color-text-primary); }
+.title-line-2 { display: block; color: var(--color-accent); font-style: italic; font-size: 0.78em; }
 
 .title-divider {
   width: 60px;
@@ -210,10 +198,11 @@
   transform: none !important;
 }
 
+.title-screen.is-static .title-frame-label { transform: translate(-50%, 50%) !important; }
+
 /* Short phones (e.g. iPhone SE) */
 @media (max-height: 640px) {
   .title-content { top: calc(84px + env(safe-area-inset-top, 0px)); }
-  .title-main { font-size: 44px; }
   .title-divider { margin: 16px auto; }
   .title-bottom { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -230,23 +219,4 @@
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-/* ── About screen content (rendered inside ScreenShell) ── */
-.about-content {
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.about-text {
-  font-size: var(--text-13);
-  line-height: 1.7;
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-.about-version {
-  font-size: var(--text-10);
-  color: var(--color-text-dim);
-  letter-spacing: 1px;
 }

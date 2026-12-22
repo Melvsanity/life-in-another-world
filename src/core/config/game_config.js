@@ -7,7 +7,7 @@ export const GAME_CONFIG = {
     eyebrow: '❖ A FANTASY TEXT RPG ❖',
     tagline: 'Surviving in Another World as a slime',
     description:
-      'Reborn as a parasite, gather Soul Essence, earn gold, and survive 100 pages of events in another world.',
+      'Reborn as a parasite, gather Soul Essence, earn gold, and survive at least 100 pages of events in another world.',
     version: 'v0.1 Prototype',
     genre: 'Text RPG · Isekai · Dark Fantasy',
     minAge: 18,

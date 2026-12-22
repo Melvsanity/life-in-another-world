@@ -128,18 +128,21 @@ export const useGameStore = create(
         if (result.outcome === 'continue') setTimeout(() => get()._advanceEngine(), 0);
       },
 
-      // deltas: { str: 1, int: 0, ... }. Must be whole, non-negative, known stats, summing to the pending points.
+      // deltas: { str: 1, int: 0, ... }. Whole, non-negative, known stats, none past the cap,
+      // summing to the pending points (or to the room left under the cap, if that is smaller).
       applyLevelUp: (deltas) => {
         const s = get();
         if (s.pending_stat_points <= 0 || !deltas) return;
+        const room = Object.values(s.stats).reduce((a, v) => a + Math.max(0, STAT_LIMITS.max - v), 0);
         let total = 0;
         for (const [k, v] of Object.entries(deltas)) {
           if (!(k in s.stats) || !Number.isInteger(v) || v < 0) return;
+          if (v > 0 && s.stats[k] + v > STAT_LIMITS.max) return;
           total += v;
         }
-        if (total !== s.pending_stat_points) return;
+        if (total !== Math.min(s.pending_stat_points, room)) return;
         const stats = { ...s.stats };
-        for (const [k, v] of Object.entries(deltas)) stats[k] = Math.min(STAT_LIMITS.max, Math.max(STAT_LIMITS.min, stats[k] + v));
+        for (const [k, v] of Object.entries(deltas)) stats[k] += v;
         set({ stats, pending_stat_points: 0 });
         setTimeout(() => get()._advanceEngine(), 0);
       },

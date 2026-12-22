@@ -11,11 +11,6 @@
 html, body { overscroll-behavior: none; }
 button { touch-action: manipulation; }
 
-/* TopHUD */
-.hud-gold { color: var(--color-gold); }
-.hud-soul--warn { color: var(--color-danger); animation: soul-warn 1s ease-in-out infinite; }
-@keyframes soul-warn { 50% { opacity: 0.45; } }
-
 /* EventCard: outcome tags, costs, disabled choices */
 .outcome-tags { display: flex; gap: 6px; margin: 6px 0 8px; }
 .exp-tag { font-family: var(--font-mono); font-size: var(--text-10); font-weight: 700; letter-spacing: 1px; padding: 2px 7px; color: var(--color-accent); border: 1px solid var(--color-border-strong); border-radius: var(--radius-3); }
@@ -26,11 +21,6 @@ button { touch-action: manipulation; }
 .choice-cost i { margin-right: 2px; }
 .cost-gold { color: var(--color-gold); }
 .cost-soul { color: var(--color-soul-light); }
-
-/* Title: two-line name */
-.title-main { font-size: clamp(30px, 9.5vw, 48px); letter-spacing: -1px; line-height: 1.05; }
-.title-line-1 { display: block; color: var(--color-text-primary); }
-.title-line-2 { display: block; color: var(--color-accent); font-style: italic; font-size: 0.78em; }
 
 /* Anthology: summary banner + owned tag */
 .anth-summary { display: flex; align-items: center; justify-content: space-between; padding: 14px; flex-shrink: 0; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-mid); border-radius: var(--radius-12); }

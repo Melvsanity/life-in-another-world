@@ -47,6 +47,7 @@ t('soul recovered -> warning clears', a.outcome === 'continue' && a.updates.soul
 
 // 2. Endpoint with soul 0 does not game over
 const phases = buildRunPhases(STORY, introId, rollPhasePages(STORY));
+const endpointPhase = phases[phases.length - 1];
 s = { ...base, run_phases: phases, soul_essence: 0, soul_zero_warning: true, current_page: STORY.total_pages,
   event_history: phases.slice(0, -1).map((p) => hist(p.id)) };
 const fin = advanceEngine(s, PC, FB);
@@ -345,4 +346,4 @@ t('audit: a failed chain frees a full batch once everything in it concluded', ((
   return auditChains(stateWithDone, PC).patch.chain_batch.length === 0;
 })());
 const [eng, errs] = quiet(() => advanceEngine({ ...late, chains: { c1_1: ACTIVE(10) } }, PC, FB));
-t('engine: closes a broken chain, reports it, and the endpoint can fire', eng.chains.c1_1.status === 'failed' && errs.length === 1 && eng.current_event.id === endpointPhase.id);
+t('engine: closes a broken chain, reports it, and the run can conclude', eng.chains.c1_1.status === 'failed' && errs.length === 1 && eng.current_event === null && !!eng.current_epilogue);
