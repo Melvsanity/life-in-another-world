@@ -7,23 +7,6 @@ import { defineEvents } from '../../define';
 
 export const CLOVERLEAF_DANGER = defineEvents({ location: 'cloverleaf', category: 'danger' }, [
   {
-    // NOTE: no choice here costs anything, so the validator warns "no penalty path". Give a failure a small penalty
-    // (e.g. soul_delta: '-small') or move it to filler.
-    id: 're_cloverleaf_suspicious_stray_dog', title: 'The Suspicious Stray Dog',
-    text: 'A stray village dog approaches you, sniffing the air. It suddenly fixes its eyes on you and lets out a low, uneasy growl, seemingly sensing something unnatural within your body.',
-    choices: [
-      { 
-        label: 'Toss it some dried meat', outcome: { text: 'You toss it a piece of dried meat. Distracted by the food, the dog grabs it and trots away.' } 
-      },
-      {
-        label: 'Intimidate the dog', stat_check: { stat: 'str', dc: 'medium' },
-        on_success: { text: 'You release a faint trace of your predatory nature. The dog tucks its tail and quickly runs away.', exp: 'medium' },
-        on_failure: { text: 'Your attempt only makes the dog bark wildly, attracting curious stares from nearby villagers before it finally runs off.' },
-      },
-      { label: 'Stay still and look away', requires: { flags: ['lore_parasiteslime_heard'] }, outcome: { text: 'The rookie’s tale comes back to you: animals can smell what doesn’t belong. You lower your eyes and stay perfectly calm, letting your host’s scent do the talking. The dog sniffs once, loses interest, and wanders off.', exp: 'medium' } },
-    ],
-  },
-  {
     id: 're_cloverleaf_spider_on_forest_road', title: 'Spider on the Forest Road',
     text: 'Walking along the forest road with your pack, you notice thick pale webs strung across the path ahead. A Venomfang Spider drops from the branches, its fangs dripping as it blocks the way.',
     choices: [

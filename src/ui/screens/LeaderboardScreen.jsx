@@ -7,7 +7,7 @@ import { useVariants } from '../../hooks/useVariants';
 import './LeaderboardScreen.css';
 
 const TOP_LIMIT = 10;
-const ROMAN = ['', 'I', 'II', 'III'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString() : '');
 
 export default function LeaderboardScreen() {

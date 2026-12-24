@@ -37,6 +37,8 @@ export const INITIAL_RUN_STATE = {
   current_sub_epilogues: [],
   current_failure_epilogue: null,
   current_run_gems_earned: 0,
+
+  run_difficulty: null,
   run_score: 0,
 };
 

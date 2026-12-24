@@ -1,74 +1,157 @@
 // ── Early danger events ──
 import { defineEvents } from '../define';
 
-export const EARLY_DANGER_EVENTS = defineEvents({ phase: 'early', category: 'danger' }, [
+export const EARLY_DANGER_EVENTS = defineEvents({ phase: ['early'], category: 'danger' }, [
   {
-    id: 're_roadside_thief', title: 'A Roadside Thief',
-    text: 'A lean figure steps out from behind a tree, eyeing your pack. “Heavy, isn’t it?”',
+    id: 're_danger_honey_trap', title: 'The Roadside Honey Trap',
+    text: `A woman standing beside the road catches your attention. With a charming smile, she approaches and gestures toward the nearby woods.
+“Looking for some company? For a few coins, I can make your journey a little more enjoyable. Nobody needs to know.”
+She gives you a playful wink, waiting for your answer.`,
     choices: [
       {
-        label: 'Stand your ground', stat_check: { stat: 'str', dc: 'easy' },
-        on_success: { text: 'He takes one look at your stance and bolts, dropping a few coins in his hurry.', gold_delta: 10, soul_delta: 5, exp: 'small' },
-        on_failure: { text: 'He yanks a pouch free and sprints away.', gold_delta: -15 },
+        label: 'Accept Her Offer', stat_check: { stat: 'vit', dc: 'easy' },
+        on_success: { text: `You follow her behind the trees and spend some private time together.
+“Well, that was fun! You’re welcome to come find me again sometime.”
+She gives you a playful wink before fixing her clothes and heading back toward the road.
+You absorb her Soul Essence, feeling a pleasant sweetness spread through your core.
+“Mmm... delicious! Sweet and refreshing... what a lovely little surprise!”`, soul_delta: 10, gold_delta: -20 },
+        on_failure: { text: `While spending time together, you notice a strange, sweet perfume filling the air. Before long, your head grows heavy and everything goes dark.
+You eventually wake up with an intense headache. The woman is nowhere to be found, and a few coins are missing from your pocket.
+“Ugh... my head... That perfume was definitely not as innocent as it smelled...”`, gold_delta: -30 },
       },
-      { label: 'Slip him 5 gold', cost: { gold: 5 }, outcome: { text: 'He pockets it and lets you pass.' } },
-      { label: 'Take a busier road', outcome: { text: 'You backtrack to a safer route.' } },
+      { label: 'Politely Decline', outcome: { text: 'You shake your head and continue along the road. The woman shrugs and looks for another traveler.' } },
+      {
+        label: 'Threaten to Report Her', requires: { flags: ['lore_honey_trap_heard'] },
+        outcome: { text: `Remembering the peddlers’ warning, you recognize her trick.
+You confront her and threaten to report her pickpocketing to the guards. Her confident smile disappears, and she quickly tries to bargain.
+“Wait! We can work something out, can’t we? How about a little private company? No charge! Just promise you won’t tell anyone.”
+You accept her offer and spend some private time together.
+Afterward, you absorb her Soul Essence before letting her go.
+“Mmm... sweet! And I didn’t even have to pay for it.”`, soul_delta: 10 },
+      },
     ],
   },
   {
-    id: 're_snake_in_grass', title: 'Something in the Grass',
-    text: 'A rustle in the grass ahead. A snake lies coiled across the narrow path.',
+    id: 're_danger_peddler_new_formula', title: 'The Peddler’s New Formula',
+    text: `A traveling peddler approaches you with a small bag of potion bottles hanging from his shoulder.
+“Hey, traveler! Care for a potion? I’ve got a brand-new formulation that’s more effective than the usual ones!”
+He holds up a bottle with a confident smile.
+“Just a few coins! Why pay more when you can get something even better for less?”
+He eagerly waits for your answer.`,
     choices: [
       {
-        label: 'Step past quietly', stat_check: { stat: 'vit', dc: 'easy' },
-        on_success: { text: 'You ease past without a sound, and find a dropped pouch in the grass beyond.', gold_delta: 8, soul_delta: 5, exp: 'small' },
-        on_failure: { text: 'It strikes at your ankle. The bite stings, and your reserves thin.', soul_delta: -3 },
+        label: 'Buy a Sample', cost: { gold: 10 },
+        outcome: { text: `You decide to give his new formulation a try and purchase one bottle.
+However, after inspecting its contents more carefully, you realize the potion is heavily diluted with water and offers little of its supposed benefits.
+“Seriously? This is barely a potion! I’ve been had!”` },
       },
-      { label: 'Use a Basic Antidote (10 gold)', cost: { gold: 10 }, outcome: { text: 'You dose yourself first and walk through without worry.' } },
-      { label: 'Wait for it to leave', outcome: { text: 'It slithers off eventually. You lose a little time.' } },
+      {
+        label: 'Examine the Potion', stat_check: { stat: 'int', dc: 'easy' },
+        on_success: { text: `You carefully inspect the bottle and notice something unusual about its contents.
+After examining it more closely, you realize the potion is heavily diluted with water and made with cheap ingredients.
+“Nice try. You’re not fooling me with this watered-down junk.”
+The peddler awkwardly takes back the bottle and quickly moves along.` },
+        on_failure: { text: `You inspect the bottle but find nothing particularly suspicious.
+Convinced by his sales pitch, you purchase one as a sample.
+After examining its contents more carefully, you realize the potion is heavily diluted with water.
+“Ugh... I should’ve looked closer before buying this.”`, gold_delta: -10 },
+      },
+      {
+        label: 'Call Out His Scam', requires: { flags: ['lore_diluted_potion_heard'] },
+        outcome: { text: `Remembering what you heard from the adventurers, you immediately recognize the peddler’s trick.
+You confront him about his diluted potions and threaten to report his fraudulent sales to the guards.
+His confident expression quickly changes.
+“Wait! There’s no need to make a fuss! Here, take a few coins for your trouble. Let’s just forget this happened.”
+You accept his payment, and the peddler quickly leaves before attracting any more attention.`, gold_delta: 5 },
+      },
+      { label: 'Walk Away', outcome: { text: 'You wave the peddler off and continue along the road. He shrugs and goes looking for another customer.' } },
     ],
   },
   {
-    id: 're_rotten_bridge', title: 'A Rotten Bridge',
-    text: 'The only bridge sags over a ravine, its planks weathered and gapped.',
+    id: 're_danger_injured_traveler', title: 'The Injured Traveler',
+    text: `Beside a tree near the road, you notice a traveler lying on the ground. He clutches his side, groaning in pain as he weakly raises one hand toward passing travelers.
+“Help... someone... please...”
+He looks badly injured, struggling to move as he calls out for assistance.`,
     choices: [
+      { label: 'Ignore Him', outcome: { text: `You decide not to get involved and continue along the road.
+Behind you, the man keeps shouting for help, groaning and begging someone to stop. You pay him no mind and keep walking.` } },
       {
-        label: 'Rush across', stat_check: { stat: 'str', dc: 'easy' },
-        on_success: { text: 'The planks groan, but hold. You reach the far side and spot a coin wedged in a gap.', gold_delta: 8, soul_delta: 5, exp: 'small' },
-        on_failure: { text: 'A plank snaps. Your pack slips and a few coins scatter into the ravine.', gold_delta: -12 },
+        label: 'Help Him', stat_check: { stat: 'int', dc: 'easy' },
+        on_success: { text: `You kneel beside the traveler, but something feels off. His wound looks too clean, and his other hand is hidden beneath his coat.
+“Nice act. Now show me what’s in your hand.”
+The man’s expression twists. He scrambles to his feet and bolts into the woods, a knife clattering to the ground behind him.` },
+        on_failure: { text: `You approach the injured traveler to see if he needs assistance.
+The moment you get close, he suddenly springs up and grabs you, pressing a knife against your neck.
+“Don’t move! Hand over all your gold coins, now!”
+You have little choice but to surrender your money. The robber snatches your coins before quickly disappearing into the nearby woods.
+“Ugh... So much for helping someone in need!”`, gold_delta: -30 },
       },
-      {
-        label: 'Test each plank', stat_check: { stat: 'int', dc: 'easy' },
-        on_success: { text: 'Slow but steady. You find the safe line across, and a traveler on the far bank tips you for the advice.', gold_delta: 10, soul_delta: 5, exp: 'small' },
-        on_failure: { text: 'You misjudge one board. It cracks and takes a coin purse with it.', gold_delta: -6 },
-      },
-      { label: 'Search for another crossing', outcome: { text: 'You find a ford downstream after some wandering.' } },
     ],
   },
   {
-    id: 're_fake_injured', title: 'A Convenient Casualty',
-    text: 'A man lies by the road clutching his leg. “Help me,” he groans, a little too loudly.',
+    id: 're_danger_peddler_cheap_potions', title: 'The Peddler’s Cheap Potions',
+    text: `A small stall has been set up along the roadside, with rows of potion bottles neatly displayed across a spread-out carpet. A peddler sits behind it, eagerly waving at passing travelers.
+“Come take a look! I’ve got a brand-new potion formulation. More effective and longer-lasting than the usual stuff!”
+He picks up a bottle and proudly displays it.
+“Buy in bulk, and I’ll give you an even better deal! These will sell like hotcakes!”
+Something about his offer seems almost too good to be true.`,
     choices: [
       {
-        label: 'Check his wounds', stat_check: { stat: 'int', dc: 'easy' },
-        on_success: { text: 'There’s no wound. You catch his hand heading for your belt, and he scrambles away, leaving his own purse behind.', gold_delta: 12, soul_delta: 5, exp: 'small' },
-        on_failure: { text: 'You bend close and he lifts a few coins before you notice.', gold_delta: -12 },
+        label: 'Buy a Bulk Batch', cost: { gold: 60 },
+        outcome: { text: `You decide to take advantage of his generous offer and purchase a bulk batch of potions, hoping to resell them for a decent profit.
+Unfortunately, a few days later, you discover that the entire batch has spoiled. Upon closer inspection, the potions were heavily diluted and made with cheap ingredients to increase their volume.
+The peddler is nowhere to be found.
+“Wait... these are practically flavored water! What a waste of gold!”` },
       },
-      { label: 'Give him a Basic Healing potion (10 gold)', cost: { gold: 10 }, outcome: { text: 'He drinks it with a suspiciously quick recovery and limps off.' } },
-      { label: 'Walk past', outcome: { text: 'You pretend not to hear him.' } },
+      {
+        label: 'Examine the Potions', stat_check: { stat: 'int', dc: 'medium' },
+        on_success: { text: `You carefully inspect one of the bottles, examining its contents and ingredients.
+After a closer look, you notice that the potion is heavily diluted and made with suspiciously cheap materials.
+“Not bad for someone trying to sell watered-down garbage.”
+You confront the peddler about his fraudulent products. Realizing his scheme has been exposed, he quickly packs his belongings and leaves.` },
+        on_failure: { text: `You carefully examine the bottles but fail to notice anything suspicious.
+Convinced that the peddler’s offer is genuine, you purchase a bulk batch before continuing your journey.
+A few days later, the entire batch spoils. The potions were heavily diluted and made with cheap ingredients.
+“Seriously?! I should’ve known better!”`, gold_delta: -60 },
+      },
+      {
+        label: 'Threaten to Report Him', requires: { flags: ['lore_counterfeit_potions_heard'] },
+        outcome: { text: `Remembering the merchants’ warning, you immediately recognize the peddler’s scam.
+You confront him and threaten to report his fraudulent business to the guards.
+His confident smile quickly disappears.
+“Wait, wait! There’s no need to involve the guards! Perhaps we can come to an arrangement?”
+He nervously offers you a handful of gold in exchange for keeping quiet.
+You accept his payment, leaving the peddler to reconsider his business practices.`, gold_delta: 80 },
+      },
+      { label: 'Walk Away', outcome: { text: `Something about the offer makes you uneasy. You wave the peddler off and continue along the road.
+“Your loss! These will sell like hotcakes!” he calls after you.` } },
     ],
   },
   {
-    id: 're_pushy_toll', title: 'A Pushy Toll',
-    text: 'Two men have strung a rope across the path. “Toll road. Ten gold.”',
+    id: 're_danger_roadside_invitation', title: 'The Roadside Invitation',
+    text: `As you travel along the road, a woman standing near the treeline catches your attention.
+She gives you a charming smile, playfully beckoning you closer with one finger before pointing toward the nearby woods. She then holds up a few coins, suggesting that she’s offering some private company for a small fee.
+She gives you a playful wink, waiting for your response.`,
     choices: [
       {
-        label: 'Talk your way through', stat_check: { stat: 'cha', dc: 'medium' },
-        on_success: { text: 'You bluster about the guild and they let you through. One of them even buys a trinket off you.', gold_delta: 15, soul_delta: 10, exp: 'small' },
-        on_failure: { text: 'They aren’t buying it. The price is now fifteen.', gold_delta: -15 },
+        label: 'Accept Her Offer', stat_check: { stat: 'cha', dc: 'medium' },
+        on_success: { text: `You return her smile and accept the invitation.
+She happily leads you behind some nearby bushes, where you spend some private time together.
+“Ah... you’re quite the handful, aren’t you?”
+Her playful laughter and occasional moans carry through the bushes.
+Afterward, she fixes her clothes and gives you a satisfied smile.
+“That was fun! Come find me again sometime.”
+You pay her for the company before absorbing her Soul Essence.
+“Mmm... sweet and satisfying! Definitely worth the price.”`, soul_delta: 10, gold_delta: -30 },
+        on_failure: { text: `You follow the woman toward the woods, though something about her appearance seems a little strange.
+Before you can reconsider, she suddenly turns around. Her body twists and expands, revealing a monstrous mouth lined with rows of sharp teeth!
+It’s a mimic!
+The creature lunges toward you, nearly swallowing you whole. You barely manage to escape its jaws, stumbling away with several painful injuries.
+“Ugh... That wasn’t a woman! That thing nearly ate me!”
+You quickly use a Standard Healing Potion to treat your injuries before continuing your journey.`, gold_delta: -40 },
       },
-      { label: 'Pay the 10 gold toll', cost: { gold: 10 }, outcome: { text: 'They drop the rope and grin.' } },
-      { label: 'Take the long way round', outcome: { text: 'The detour is tiring.', soul_delta: -2 } },
+      { label: 'Keep Walking', outcome: { text: `Something about the woman’s invitation feels off. You decide not to take the risk and continue along the road.
+She shrugs and turns her attention toward other passing travelers.` } },
     ],
   },
 ]);

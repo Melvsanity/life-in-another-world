@@ -1,6 +1,17 @@
 // tools/engine.mjs: rule tests, then headless stress runs (real content, then with synthetic tales).
 // npx esbuild tools/engine.mjs --bundle --platform=node --format=esm --outfile=tools/.out/engine.mjs; node tools/.out/engine.mjs
 // Options (env): RUNS=300, SYNTH_CHAINS=8, SYNTH_TALES=20, DIFFICULTY=1, VERBOSE=1
+// HOW TO RUN
+// =====================
+// [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+// foreach ($d in 1..5) {
+//   $env:DIFFICULTY = $d
+//   node tools/.out/engine.mjs | Tee-Object -FilePath "tools/.out/difficulty$d.txt"
+// }
+// Remove-Item Env:DIFFICULTY
+// =====================
+// Right-click in the terminal (or press Ctrl+V) to paste it, then press Enter. If you see a >> prompt, press Enter once more.
+
 import { results } from './lib/harness.mjs';
 import './lib/rules.mjs';
 import './lib/scale.mjs';
@@ -136,32 +147,14 @@ function run(story) {
     must(processChoice(s, idx, STAT_CHECK_CONFIG, 'off', 10) === null, `double answer accepted on ${ev.id}`);
     log.lowSoul = Math.min(log.lowSoul, s.soul_essence);
 
-    const before = s.current_page;
+        const before = s.current_page;
     const a = advancePage(s, PACING_CONFIG, FALLBACK_CONTENT);
     apply(a.updates);
+    log.lowSoul = Math.min(log.lowSoul, s.soul_essence); // includes drain and tolls
     checkChains(s);
     must(s.current_page - before <= 1, `page jumped after ${ev.id}`);
     if (a.outcome !== 'game_over') must(advancePage(s, PACING_CONFIG, FALLBACK_CONTENT).outcome === 'noop', `double advance after ${ev.id}`);
-    if (a.outcome !== 'ending' && a.outcome !== 'game_over') continue;
-
-    must(advanceEngine(s, PACING_CONFIG, FALLBACK_CONTENT) === null, 'event scheduled after the run ended');
-    const won = a.outcome === 'ending';
-    if (won) {
-      must(!Object.values(s.chains).some((c) => c.status === 'active'), 'run ended with an active chain');
-      must(s.event_history.some((h) => h.id === 'endpoint'), 'ending without the endpoint');
-    }
-    must(log.seenAt[intro.id] === 1, 'intro was not on page 1');
-    STORY.checkpoints.forEach((cp) => {
-      const at = log.seenAt[cp.id];
-      if (at == null) return must(!won, `${cp.id} never appeared`);
-      const end = cp.type === 'main_endpoint';
-      must(end ? at >= pages[cp.id] : at === pages[cp.id], `${cp.id} on page ${at}, rolled ${pages[cp.id]}`);
-      must(end || (at >= cp.page_range.min && at <= cp.page_range.max), `${cp.id} outside its page_range`);
-    });
-    for (let k = 1; k < log.tales.length; k++) must(log.tales[k].page - log.tales[k - 1].page >= PACING_CONFIG.taleCooldown.min, 'two tales inside the cooldown');
-
-    return { ...log, won, page: s.current_page, chains: s.chains, level: s.level, soul: s.soul_essence, gold: s.gold,
-      score: s.run_score, gems: s.current_run_gems_earned, ending: s.current_epilogue?.id ?? s.current_failure_epilogue?.id };
+    if (a.outcome === 'game_over') return finish(false);
   }
   throw new Error('run did not finish');
 }
@@ -203,6 +196,7 @@ function scenario(label, story) {
     'end Soul': spread(won.map((r) => r.soul)),
     'lowest Soul': spread(runs.map((r) => r.lowSoul)),
     'end gold': spread(won.map((r) => r.gold)),
+    'death page': spread(lost.map((r) => r.page)),
     score: spread(runs.map((r) => r.score)),
     gems: spread(runs.map((r) => r.gems)),
   });

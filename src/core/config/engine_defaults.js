@@ -6,7 +6,19 @@ export const EVENT_TYPE_MODIFIERS = {
   random_event: 0.05, tale: 0,
   main_intro: 0.05, main_checkpoint: 0, main_endpoint: -0.1,
 };
-export const DIFFICULTY_CHECK_MODIFIERS = { 1: 0, 2: -0.05, 3: -0.1 };
+export const DIFFICULTY_CHECK_MODIFIERS = { 1: 0, 2: -0.05, 3: -0.1, 4: -0.15, 5: -0.2 };
+export const MAX_DIFFICULTY = 5;
+export const START_UNLOCKED_DIFFICULTY = 2; // set to 1 if only Easy should be open
+
+// Soul drain per difficulty. late_from: progress above this is "late".
+// page: [rate at phase start, rate at phase end]. toll: extra cost per checkpoint.
+export const SOUL_DRAIN = {
+  1: { late_from: 0.6, page: { early: [0, 0], late: [0, 0] }, toll: { early: 0, late: 0 } },
+  2: { late_from: 0.4, page: { early: [0, 0], late: [0, 0] }, toll: { early: 0, late: 0 } },
+  3: { late_from: 0.4, page: { early: [0.5, 0.5], late: [0.5, 0.5] }, toll: { early: 0, late: 0 } },
+  4: { late_from: 0.3, page: { early: [1, 1], late: [1, 1] }, toll: { early: 0, late: 0 } },
+  5: { late_from: 0.3, page: { early: [2, 2], late: [2, 2] }, toll: { early: 0, late: 0 } },
+};
 
 export const STAT_CHECK_CONFIG = {
   statBase: STAT_BASE_CONFIG,

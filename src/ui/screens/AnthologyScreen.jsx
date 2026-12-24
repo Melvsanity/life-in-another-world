@@ -15,8 +15,9 @@ const FALLBACK_IMAGE = '/assets/BannerFallback.png';
 function Control({ item, owned, included, gems, onBuy, onToggle }) {
   if (owned) {
     return (
-      <button className={`anth-btn ${included ? 'on' : ''}`} onClick={() => onToggle(item.id)} aria-pressed={included} aria-label={`${item.title}: in run pool`}>
-        {included ? 'IN POOL' : 'EXCLUDED'}
+      <button type="button" role="switch" aria-checked={included} aria-label={`${item.title}: in run pool`} className="anth-switch" onClick={() => onToggle(item.id)}>
+        <span>{included ? 'IN POOL' : 'EXCLUDED'}</span>
+        <i className="anth-switch-track" aria-hidden="true" />
       </button>
     );
   }
@@ -73,13 +74,13 @@ export default function AnthologyScreen() {
             const included = !disabled_tales.includes(t.id);
             return (
               <motion.div key={t.id} variants={cell} className={`anth-block ${!has ? 'locked' : included ? '' : 'excluded'}`.trim()}>
-                <div className="anth-media">
-                  <img src={t.image ?? FALLBACK_IMAGE} alt="" />
-                  {!has && <i className="ti ti-lock anth-lock" aria-hidden="true" />}
-                  {t.acts && <span className="anth-badge">{t.acts.length} ACTS</span>}
+                <img className="anth-img" src={t.image ?? FALLBACK_IMAGE} alt="" />
+                {!has && <i className="ti ti-lock anth-lock" aria-hidden="true" />}
+                {t.acts && <span className="anth-badge">{t.acts.length} ACTS</span>}
+                <div className="anth-overlay">
+                  <p className="anth-block-title" title={t.title}>{t.title}</p>
+                  <Control item={t} owned={has} included={included} gems={gems} onBuy={ask} onToggle={toggleTale} />
                 </div>
-                <p className="anth-block-title" title={t.title}>{t.title}</p>
-                <Control item={t} owned={has} included={included} gems={gems} onBuy={ask} onToggle={toggleTale} />
               </motion.div>
             );
           })}

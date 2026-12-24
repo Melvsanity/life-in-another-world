@@ -146,10 +146,10 @@
   width: 100%;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-.choice-btn:hover {
+@media (hover: hover) { .choice-btn:hover {
   background: rgba(var(--token-orange-rgb), 0.06);
   border-color: rgba(var(--token-orange-rgb), 0.5);
-}
+} }
 .choice-arrow {
   color: var(--color-accent);
   font-size: var(--text-15);
@@ -191,10 +191,10 @@
   border-radius: var(--radius-6);
   cursor: pointer;
 }
-.continue-btn:hover {
+@media (hover: hover) { .continue-btn:hover {
   border-color: var(--color-accent);
   background: rgba(var(--token-orange-rgb), 0.1);
-}
+} }
 
 .epilogue-label { margin-bottom: 8px; text-align: center; font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 2px; color: var(--color-text-muted); }
 .epilogue-skip { display: block; margin: 10px auto 0; padding: 4px 8px; background: none; border: none; font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 1.5px; color: var(--color-text-muted); cursor: pointer; }
@@ -203,8 +203,12 @@
 
 /* ── Disabled choices and costs ── */
 .choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.choice-btn:disabled:hover { background: rgba(var(--token-black-rgb), 0.6); border-color: var(--color-border-soft); }
+@media (hover: hover) { .choice-btn:disabled:hover { background: rgba(var(--token-black-rgb), 0.6); border-color: var(--color-border-soft); } }
 .choice-cost { display: inline-flex; gap: 6px; flex-shrink: 0; align-self: center; font-family: var(--font-ui); font-size: var(--text-11); font-weight: 700; }
 .choice-cost i { margin-right: 2px; }
 .cost-gold { color: var(--color-gold); }
 .cost-soul { color: var(--color-soul-light); }
+
+/* ── Mobile pass ── */
+.choice-btn, .continue-btn, .epilogue-skip { min-height: 44px; }
+.choice-label { font-size: var(--event-font-size, var(--text-13)); }

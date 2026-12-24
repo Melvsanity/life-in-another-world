@@ -6,19 +6,19 @@ life-in-another-world/
 ├── index.html
 ├── package.json
 ├── vite.config.js
-├── README.md                          CHANGED: rewritten for the rebuild (chains, dynamic run length)
+├── README.md
 ├── public/
-│   └── assets/                        BannerFallback.png, female.png (female.png was only used by the removed CG manifest; keep it only if events use it as an `image`)
+│   └── assets/
 ├── tools/                             run all four after engine or content changes (commands in README.md)
-│   ├── rules.mjs                      CHANGED: arc sections removed; Tale cooldown, chains, batch, run extension, chain safeguard tests
-│   ├── scale.mjs                      CHANGED: arcs/CG removed from the state and content lists
-│   ├── expand.mjs                     phase / location / discovers / reward-tier expansion tests (unchanged)
-│   ├── smoke.mjs                      CHANGED: 300 headless runs + synthetic stress chains ($env:SYNTH_CHAINS, default 8),
-│   │                                  chain invariants, run-length report; the Endpoint may be LATER than its rolled page
-│   ├── .out/                          build output (add "tools/.out/" to .gitignore)
-│   └── content_report.mjs             PLANNED: counts by phase x category x location
+│   ├── lib
+│   │   ├── rules.mjs
+│   │   ├── harness.mjs
+│   │   ├── scale.mjs
+│   │   └── expand.mjs
+│   ├── engine.mjs 
+│   └── content.mjs 
 └── src/
-    ├── main.jsx                       CHANGED: the dev tool glob line is commented out
+    ├── main.jsx
     ├── App.jsx
     ├── App.css
     │
@@ -26,8 +26,8 @@ life-in-another-world/
     │   ├── config/
     │   │   ├── engine_defaults.js     CHANGED: PACING_CONFIG has taleCooldown, maxChainBatch, chainEntryLimit, chainStallPages;
     │   │   │                          arc / opener / spillover / maxConsecutive* settings removed
-    │   │   ├── game_config.js         CHANGED: saveKey 'merchant-life-v2-save'
-    │   │   └── legal_content.js       Terms & Privacy text (draft: verify before release)
+    │   │   ├── game_config.js
+    │   │   └── legal_content.js
     │   ├── data/
     │   │   ├── constants.js           CHANGED: EVENT_TYPE.ARC removed
     │   │   └── content_registry.js    CHANGED: exports STORY only
@@ -111,7 +111,7 @@ life-in-another-world/
     │   ├── useTypewriter.js
     │   └── useVariants.js
     │
-    ├── dev/                           OFF: not loaded (main.jsx glob is commented out). Still reads arcs / CGs; needs its own refactor
+    ├── dev/
     │   ├── index.js
     │   ├── DevPanel.jsx
     │   ├── DevPanel.css
@@ -134,8 +134,8 @@ life-in-another-world/
     └── ui/
         ├── style/
         │   ├── tokens.css
-        │   ├── theme.css
-        │   └── additions.css          CHANGED: --color-type-arc removed
+        │   ├── fonts.css
+        │   └── theme.css
         ├── layouts/
         │   ├── BaseScreen.jsx / .css  menu: header + content + navbar
         │   └── GameBase.jsx / .css    run: HUD + progress meter + event card + game nav

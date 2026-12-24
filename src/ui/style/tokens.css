@@ -115,9 +115,9 @@
    --token-font-title: 'Pixelify Sans', 'Courier New', monospace; /* event titles */
 
    /* ── Type scale ── */
-   --text-8: 8px;
-   --text-9: 9px;
-   --text-10: 10px;
+   --text-8: 11px;
+   --text-9: 11px;
+   --text-10: 11px;
    --text-11: 11px;
    --text-12: 12px;
    --text-13: 13px;

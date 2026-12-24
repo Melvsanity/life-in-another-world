@@ -2,6 +2,8 @@
 import React, { memo } from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore } from '../../core/store/gameStore';
+import { getPageDrain } from '../../core/systems/soulDrain';
+import { getDrainRate } from '../../core/systems/soulDrain';
 import { LEVEL_CONFIG } from '../../core/config/engine_defaults';
 import { expToNext } from '../../core/systems/formulas/levelFormulas';
 import './TopHUD.css';
@@ -46,6 +48,7 @@ export default function TopHUD() {
   const soul = useGameStore((s) => s.soul_essence ?? 0);
   const warn = useGameStore((s) => s.soul_zero_warning);
   const level = useGameStore((s) => s.level ?? 1);
+  const drain = useGameStore((s) => (s.active_campaign ? getDrainRate(s) : 0));
 
   return (
     <header className="top-hud">
@@ -77,6 +80,7 @@ export default function TopHUD() {
         >
           <i className="ti ti-sparkles" aria-hidden="true" />
           <PopValue value={soul} />
+          {drain > 0 && <small> −{Number(drain.toFixed(1))}</small>}
         </span>
       </div>
     </header>

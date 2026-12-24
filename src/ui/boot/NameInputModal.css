@@ -74,3 +74,6 @@
   color: var(--color-text-dim);
   text-align: center;
 }
+
+/* ── Mobile pass ── */
+.nim-input { font-size: 16px; } /* under 16px, iOS zooms on focus */

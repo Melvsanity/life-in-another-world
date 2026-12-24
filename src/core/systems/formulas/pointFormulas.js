@@ -9,8 +9,8 @@ export const POINTS_CONFIG = {
 export const DEFAULT_EPILOGUE_POINTS = 30;
 export const SUB_EPILOGUE_POINTS = 15;
 export const DEFAULT_FAILURE_POINTS = 15;
-export const DIFFICULTY_MULTIPLIER = { 1: 1.0, 2: 1.5, 3: 2.0 };
 export const GEM_CONVERSION_RATE = 100;
+export const DIFFICULTY_MULTIPLIER = { 1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0, 5: 4.0 };
 
 export function computeChoicePoints(eventType, rollResult) {
   const t = POINTS_CONFIG[eventType];

@@ -14,6 +14,7 @@ import { EVENT_TYPE } from '../data/constants';
 // raw numbers, costs, refunds and stat deltas never do.
 // Returns null if there is no such choice, it is unaffordable, or the page was already answered.
 export function processChoice(state, choiceIndex, checkConfig, devMode, devFixedRollD20) {
+  state = { ...state, difficulty: state.run_difficulty ?? state.difficulty };
   const ev = state.current_event;
   if (ev?.answered) return null; // one answer per page/node
   const choice = ev?.choices?.[choiceIndex];

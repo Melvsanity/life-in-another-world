@@ -11,7 +11,7 @@ import { pickIntro, rollPhasePages, buildRunPhases } from '../systems/helpers/ph
 import { snapshotNarration } from '../systems/helpers/pageSegments';
 import { STORY } from '../data/content_registry';
 import { GAME_CONFIG } from '../config/game_config';
-import { PACING_CONFIG, STAT_CHECK_CONFIG, STAT_LIMITS, DIFFICULTY_CHECK_MODIFIERS } from '../config/engine_defaults';
+import { PACING_CONFIG, STAT_CHECK_CONFIG, STAT_LIMITS, DIFFICULTY_CHECK_MODIFIERS, START_UNLOCKED_DIFFICULTY } from '../config/engine_defaults';
 import { advanceEngine } from '../systems/gameEngine';
 import { processChoice } from '../systems/choiceProcessor';
 import { advancePage as runAdvancePage } from '../systems/pageAdvancer';
@@ -42,9 +42,10 @@ export const useGameStore = create(
       playthroughs_completed: 0, lifetime: INITIAL_LIFETIME,
       // Only keys of DIFFICULTY_CHECK_MODIFIERS are valid; anything else is ignored.
       difficulty: 1,
+      unlocked_difficulty: START_UNLOCKED_DIFFICULTY,
       setDifficulty: (d) => {
         const n = Number(d);
-        if (Object.hasOwn(DIFFICULTY_CHECK_MODIFIERS, n)) set({ difficulty: n });
+        if (Object.hasOwn(DIFFICULTY_CHECK_MODIFIERS, n) && n <= get().unlocked_difficulty) set({ difficulty: n });
       },
       leaderboard: [], seen_random_events: [], seen_tales: [], seen_epilogues: [],
 
@@ -86,6 +87,7 @@ export const useGameStore = create(
           intro_id: intro.id, phase_pages: pages, run_phases: buildRunPhases(STORY, intro.id, pages), run_loading: true,
           active_campaign: STORY, host_name: rollName(), stats: rollStats(),
           gold: start.gold, soul_essence: start.soul, screen: 'game',
+          run_difficulty: get().difficulty,
         });
         return true;
       },

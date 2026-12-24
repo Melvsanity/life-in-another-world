@@ -5,6 +5,12 @@
 .anthology-screen::-webkit-scrollbar { display: none; }
 .anth-panel { display: flex; flex-direction: column; gap: 10px; }
 
+/* ── Summary banner ── */
+.anth-summary { display: flex; align-items: center; justify-content: space-between; padding: 14px; flex-shrink: 0; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-mid); border-radius: var(--radius-12); }
+.anth-summary-title { margin: 0; font-size: var(--text-16); font-weight: 600; color: var(--color-text-primary); }
+.anth-summary-sub { margin: 2px 0 0; font-family: var(--font-ui); font-size: var(--text-11); color: var(--color-accent); }
+.anth-summary-icon { font-size: var(--text-26); color: var(--color-accent); }
+
 /* ── Progress strip ── */
 .anth-prog { display: flex; align-items: center; gap: 10px; font-family: var(--font-ui); font-size: var(--text-11); letter-spacing: 1px; }
 .anth-prog-label { color: var(--color-text-muted); }
@@ -14,32 +20,36 @@
 .anth-pool-note { margin: 0; font-family: var(--font-ui); font-size: var(--text-10); color: var(--color-text-muted); }
 .anth-empty-note { margin: 0; padding: 24px 16px; text-align: center; font-size: var(--text-13); color: var(--color-text-muted); }
 
-/* ── Grid of square blocks ── */
+/* ── Grid of square cards: the image fills the card, title and control sit on top ── */
 .anth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 480px; margin: 0 auto; }
-.anth-block { aspect-ratio: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 7px; background: var(--color-bg-card); border: 1px solid var(--color-border-card); border-radius: var(--radius-10); }
+.anth-block { position: relative; aspect-ratio: 1; min-width: 0; overflow: hidden; background: var(--color-bg-media); border: 1px solid var(--color-border-card); border-radius: var(--radius-10); }
 .anth-block.locked { border-color: var(--color-border-locked); }
-
-.anth-media { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: var(--radius-6); background: var(--color-bg-media); }
-.anth-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.anth-block.locked .anth-media img { filter: grayscale(0.9) brightness(0.5); }
-.anth-block.excluded .anth-media img { opacity: 0.35; }
-.anth-lock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: var(--text-24); color: var(--color-text-secondary); }
+.anth-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.anth-block.locked .anth-img { filter: grayscale(0.9) brightness(0.5); }
+.anth-block.excluded .anth-img { opacity: 0.35; }
+.anth-lock { position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%); font-size: var(--text-24); color: var(--color-text-secondary); }
 .anth-badge { position: absolute; top: 5px; right: 5px; padding: 2px 6px; font-family: var(--font-ui); font-size: var(--text-9); letter-spacing: 1px; color: var(--color-text-primary); background: var(--color-bg-app); border-radius: var(--radius-3); }
-.anth-block-title { margin: 0; font-size: var(--text-12); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
 
-/* ── Price / toggle button ── */
-.anth-btn { flex-shrink: 0; min-height: 36px; font-family: var(--font-ui); font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border-soft); border-radius: var(--radius-6); cursor: pointer; }
-.anth-btn.buy { color: var(--color-accent); border-color: var(--color-accent); background: var(--glow-sm); }
-.anth-btn.on { color: var(--color-success-alt); border-color: var(--color-success-alt); }
+.anth-overlay { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: 24px 8px 6px; background: linear-gradient(transparent, rgba(var(--token-black-rgb), 0.85) 35%, rgba(var(--token-black-rgb), 0.95)); }
+.anth-block-title { margin: 0; font-size: var(--text-13); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); }
+
+/* ── Price button ── */
+.anth-btn { min-height: 35px; font-family: var(--font-ui); font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-muted); background: var(--color-bg-app); border: 1px solid var(--color-border-soft); border-radius: var(--radius-6); cursor: pointer; }
+.anth-btn.buy { color: var(--color-accent); border-color: var(--color-accent); }
 .anth-btn:disabled { color: var(--color-text-disabled); background: var(--color-bg-disabled); border-color: var(--color-border-locked); cursor: not-allowed; }
-.anth-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* ── In pool switch ── */
+.anth-switch { min-height: 35px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0; background: none; border: none; font-family: var(--font-ui); font-size: var(--text-11); font-weight: 700; letter-spacing: 1px; color: var(--color-text-muted); cursor: pointer; }
+.anth-switch-track { position: relative; flex-shrink: 0; width: 44px; height: 24px; border-radius: 999px; background: rgba(var(--token-white-rgb), 0.1); border: 1px solid var(--color-border-neutral); transition: background 0.2s, border-color 0.2s; }
+.anth-switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: var(--radius-full); background: var(--color-text-muted); transition: transform 0.2s, background 0.2s; }
+.anth-switch[aria-checked='true'] { color: var(--color-success-alt); }
+.anth-switch[aria-checked='true'] .anth-switch-track { background: rgba(var(--token-green-400-rgb), 0.2); border-color: var(--color-success-alt); }
+.anth-switch[aria-checked='true'] .anth-switch-track::after { transform: translateX(20px); background: var(--color-success-alt); }
+
+.anth-btn:focus-visible, .anth-switch:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anth-prog-bar i { transition: none; }
+  .anth-prog-bar i, .anth-switch-track, .anth-switch-track::after { transition: none; }
 }
 
-/* ── Summary banner ── */
-.anth-summary { display: flex; align-items: center; justify-content: space-between; padding: 14px; flex-shrink: 0; background: var(--color-bg-card-soft); border: 1px solid var(--color-border-mid); border-radius: var(--radius-12); }
-.anth-summary-title { margin: 0; font-size: var(--text-16); font-weight: 600; color: var(--color-text-primary); }
-.anth-summary-sub { margin: 2px 0 0; font-family: var(--font-ui); font-size: var(--text-11); color: var(--color-accent); }
-.anth-summary-icon { font-size: var(--text-26); color: var(--color-accent); }
+/* ── Mobile pass ── */

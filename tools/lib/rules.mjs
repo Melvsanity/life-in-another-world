@@ -347,3 +347,18 @@ t('audit: a failed chain frees a full batch once everything in it concluded', ((
 })());
 const [eng, errs] = quiet(() => advanceEngine({ ...late, chains: { c1_1: ACTIVE(10) } }, PC, FB));
 t('engine: closes a broken chain, reports it, and the run can conclude', eng.chains.c1_1.status === 'failed' && errs.length === 1 && eng.current_event === null && !!eng.current_epilogue);
+
+// 15. Soul drain by difficulty (expected numbers follow SOUL_DRAIN: update them when you tune it)
+const drained = (extra = {}, type = 'random_event') => advancePage({
+  ...base, current_page: 11, current_event: ev(type, 'dr_x'), event_history: [hist('dr_x')], ...extra,
+}, PC, FB).updates;
+
+t('drain: Easy has none', drained().soul_essence === 20);
+t('drain: Normal has none', drained({ difficulty: 2 }).soul_essence === 20);
+t('drain: Hard charges on page 11', drained({ difficulty: 3 }).soul_essence === 19);
+t('drain: Hard skips page 10', drained({ difficulty: 3, current_page: 10 }).soul_essence === 20);
+t('drain: Extreme costs 1', drained({ difficulty: 4 }).soul_essence === 19);
+t('drain: Impossible costs 2', drained({ difficulty: 5 }).soul_essence === 18);
+t('drain: no checkpoint toll', drained({ difficulty: 3 }, 'main_checkpoint').soul_essence === 19);
+t('drain: the run difficulty wins over the setting', drained({ difficulty: 1, run_difficulty: 3 }).soul_essence === 19);
+t('drain: draining to 0 sets the warning', drained({ difficulty: 4, soul_essence: 1 }).soul_zero_warning === true);

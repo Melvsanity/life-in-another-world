@@ -61,7 +61,7 @@
   cursor: pointer;
   transition: background 0.2s ease;
 }
-.about-back:hover { background: var(--glow-xs); }
+@media (hover: hover) { .about-back:hover { background: var(--glow-xs); } }
 .about-top-title { margin: 0; font-family: var(--font-ui); font-size: var(--text-13); font-weight: 800; letter-spacing: 3px; color: var(--color-accent); }
 
 /* ── Scrolling body ── */
@@ -115,7 +115,7 @@
 }
 .about-row + .about-row { border-top: 1px solid var(--color-border-card); }
 .about-row--btn { cursor: pointer; transition: background 0.15s ease; }
-.about-row--btn:hover { background: rgba(var(--token-orange-rgb), 0.06); }
+@media (hover: hover) { .about-row--btn:hover { background: rgba(var(--token-orange-rgb), 0.06); } }
 .about-row-l { flex: 1; min-width: 0; font-size: var(--text-14); }
 .about-row-l small { display: block; margin-bottom: 2px; font-family: var(--font-ui); font-size: var(--text-10); letter-spacing: 1px; color: var(--color-accent); }
 .about-row-v { font-family: var(--font-ui); font-size: var(--text-12); font-weight: 700; text-align: right; color: var(--color-text-primary); }

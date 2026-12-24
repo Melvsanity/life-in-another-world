@@ -8,8 +8,8 @@
 //    A page with no choices has no Continue button; that is an authoring error (storyValidation warns).
 //  - Checkpoints are plain narrative pages (costs live on choices). Several can share one page:
 //    the page number is held while another unresolved checkpoint is due on the same page.
-//  - Soul Essence 0: leaving a page at 0 sets soul_zero_warning. Leaving the NEXT page still at 0 = game over.
-//    Reaching the Endpoint's page never game-overs; the Epilogue is chosen from gold/soul.
+//  - Soul Essence 0: leaving a page at 0 (after drain and tolls) sets soul_zero_warning. Leaving the NEXT page still
+//    at 0 = game over. This includes the page just before the Endpoint. A held checkpoint page skips the check.
 import { findNodeSource, flattenNode } from './helpers/eventHelpers';
 import { buildVars, interpolateText } from './helpers/textHelpers';
 import { onTalePageEnd, rollTaleCooldown } from './taleTracker';
@@ -17,11 +17,14 @@ import { findBestMatch, findAllMatches } from './endingMatcher';
 import { makeLeaderboardEntry } from './queries/leaderboardQueries';
 import { addFinishedRun, sumRunGains } from './helpers/lifetimeHelpers';
 import { getFailurePoints, getEpiloguePoints, SUB_EPILOGUE_POINTS, getDifficultyMultiplier, pointsToGems } from './formulas/pointFormulas';
+import { MAX_DIFFICULTY, START_UNLOCKED_DIFFICULTY } from '../config/engine_defaults';
 import { EVENT_TYPE, GAME_OVER_REASON } from '../data/constants';
+import { getPageDrain, getCheckpointToll } from './soulDrain';
 
 const NOOP = { outcome: 'noop', updates: {} };
 
 function buildGameOver(state, fallback) {
+  state = { ...state, difficulty: state.run_difficulty ?? state.difficulty };
   const reason = GAME_OVER_REASON.SOUL_DEPLETED;
   const failure = findBestMatch(state.active_campaign.failure_epilogues, state, reason) ?? fallback?.defaultFailureEpilogue ?? null;
   const score = state.run_score + Math.round(getFailurePoints(failure) * getDifficultyMultiplier(state.difficulty));
@@ -45,6 +48,7 @@ function buildGameOver(state, fallback) {
 
 // Concludes the run: picks the Epilogue and Sub-Epilogues, then banks score, gems and the leaderboard entry.
 export function finishRun(state, fallback) {
+  state = { ...state, difficulty: state.run_difficulty ?? state.difficulty };
   const campaign = state.active_campaign;
   const ending = findBestMatch(campaign.epilogues, state) ?? fallback?.defaultEpilogue ?? null;
   const subs = findAllMatches(campaign.sub_epilogues ?? [], state);
@@ -63,13 +67,13 @@ export function finishRun(state, fallback) {
       playerName: state.player_name, hostName: state.host_name, difficulty: state.difficulty, pageReached: state.current_page,
       resultType: 'ending', resultId: ending?.id ?? null, finalScore: score,
     })],
+    unlocked_difficulty: Math.min(MAX_DIFFICULTY, Math.max(state.unlocked_difficulty ?? START_UNLOCKED_DIFFICULTY, state.difficulty + 1)),
     seen_epilogues: seen,
   };
 }
 
 export function advancePage(state, pc, fallback) {
   if (state.game_over) return { outcome: 'game_over', updates: {} };
-  // Ignore advances with no page showing, or on a page that hasn't been answered yet.
   const ev = state.current_event;
   if (!ev?.answered) return NOOP;
 
@@ -90,26 +94,29 @@ export function advancePage(state, pc, fallback) {
   const prevId = ev.id;
   const resolvedCp = state.run_phases.find((c) => c.id === prevId) ?? null;
 
-  // ── Soul-zero rule ──
-  let soulWarning = false;
-  if (state.soul_essence <= 0) {
-    if (state.soul_zero_warning) return buildGameOver(state, fallback);
-    soulWarning = true;
-  }
-
   // ── Page counter: hold it while another checkpoint is due on this same page ──
   const done = new Set(history.map((h) => h.id));
   const nextCp = state.run_phases.find((c) => !done.has(c.id));
   const holdPage = !!resolvedCp && !!nextCp && nextCp.page <= state.current_page;
   const newPage = holdPage ? state.current_page : state.current_page + 1;
 
-  const isRandom = prevType === EVENT_TYPE.RANDOM;
-  const isTale = prevType === EVENT_TYPE.TALE;
-  const cooldowns = { ...state.random_event_cooldowns };
-  if (isRandom && prevId) cooldowns[prevId] = state.current_page;
+  // ── Soul drain, then the soul-zero rule (once per page number) ──
+  const drain = getCheckpointToll(state, prevType) + (holdPage ? 0 : getPageDrain(state));
+  const soul = Math.max(0, state.soul_essence - drain);
+  let soulWarning = state.soul_zero_warning;
+  if (!holdPage) {
+    if (soul <= 0 && state.soul_zero_warning) {
+      const over = buildGameOver({ ...state, soul_essence: soul }, fallback);
+      return { ...over, updates: { ...over.updates, soul_essence: soul } };
+    }
+    soulWarning = soul <= 0;
+  }
 
-  // Leaving a Tale page: start the Tale cooldown and update chain state (an entry starts its chain, chain_end concludes it).
-  const taleUpdates = isTale
+  const cooldowns = { ...state.random_event_cooldowns };
+  if (prevType === EVENT_TYPE.RANDOM && prevId) cooldowns[prevId] = state.current_page;
+
+  // Leaving a Tale page: start the Tale cooldown and update chain state.
+  const taleUpdates = prevType === EVENT_TYPE.TALE
     ? { tale_cooldown_until: state.current_page + rollTaleCooldown(pc), ...onTalePageEnd(state, prevId, pc) }
     : {};
 
@@ -117,7 +124,7 @@ export function advancePage(state, pc, fallback) {
     outcome: 'continue',
     updates: {
       current_page: newPage, current_event: null, pending_roll_result: null, current_page_history: [],
-      soul_zero_warning: soulWarning,
+      soul_essence: soul, soul_zero_warning: soulWarning,
       random_event_cooldowns: cooldowns,
       ...taleUpdates,
     },
