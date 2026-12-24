@@ -1,27 +1,40 @@
 // src/content/story/main_epilogue.js
 // Epilogue text is written from the Riftkin's point of view (second person).
-// EPILOGUES are chosen at the Endpoint from gold/soul/flags (the most specific condition wins; ties go to the first entry).
-// FAILURE_EPILOGUES are game overs.
+// EPILOGUES: only ONE is picked at the Endpoint. The highest `priority` wins, then the condition with more fields;
+// ties go to the first entry.
+//
+// DEFAULT EPILOGUES (max 3) are resource based and play when no storyline ending matches. One of them must keep an
+// empty condition. If a run has both the gold and the Soul amount, the first one listed wins.
+//
+// STORYLINE ENDINGS (not written yet): a Tale sets an `epilogue_<storyline>_*` flag (noble, merchant, ...) only on the
+// result that changes the protagonist's future. Only connected combinations get an ending here; a single flag gets a
+// sub-epilogue and falls back to a default epilogue. FAILURE_EPILOGUES are game overs.
+
+// Levels rank the SHAPE of the achievement, so a new storyline type (noble, merchant, ...) needs no new level.
+// TIES: if two endings share a level and have the same condition fields, the one listed FIRST wins, so list endings
+// in order of importance.
+const ENDING_PRIORITY = {
+  DEFAULT: 0,   // no flags (resources only)
+  PAIR: 1,      // 2 flags, same storyline type
+  CROSSOVER: 2, // 2 flags, different types
+  TRIO: 3,      // 3 flags, same type
+  FINALE: 4,    // 3+ flags across 2 or more types
+};
 
 export const EPILOGUES = [
   {
     id: 'ending_default',
     title: 'Another Season',
     points: 30,
+    priority: ENDING_PRIORITY.DEFAULT,
     condition: {},
     text: 'The season closes, and so does the host’s usefulness. You gather the last usable essence and press it into a small crystal.\n\nAdequate. You leave the body behind and go looking for a better one.',
-  },
-  {
-    id: 'ending_ruin',
-    title: 'Threadbare',
-    points: 20,
-    condition: { max_gold: 49, max_soul_essence: 19 },
-    text: 'An empty purse and a thin glow. The harvest is barely a mouthful, and the crystal comes out the size of a pebble.\n\nYou sulk about it all the way to the next dimension.',
   },
   {
     id: 'ending_prosperous',
     title: 'A Shop Worth Keeping',
     points: 40,
+    priority: ENDING_PRIORITY.DEFAULT,
     condition: { min_gold: 500 },
     text: 'The ledger is black, the shelves are full, and the host’s name hangs over a real storefront.\n\nYou don’t care about the shop. You care that a comfortable host makes for a very comfortable meal.',
   },
@@ -29,16 +42,44 @@ export const EPILOGUES = [
     id: 'ending_devoted',
     title: 'Beyond the Ledger',
     points: 40,
+    priority: ENDING_PRIORITY.DEFAULT,
     condition: { min_soul_essence: 100 },
     text: 'Your reserves are full to bursting. You could skip the harvest entirely, and you hesitate anyway, which is something dangerously close to fondness.\n\nYou will deny this later.',
   },
-  {
-    id: 'ending_legend',
-    title: 'A Legend of the Roads',
-    points: 60,
-    condition: { min_gold: 500, min_soul_essence: 100 },
-    text: 'A rich host and an overflowing glow. The crystal that condenses is the finest you have ever made.\n\nPeople will tell stories about the merchant who got both. You would call it luck, but you prefer “talent”.',
-  },
+
+  // SAMPLES (commented out until the Tales that set these flags exist)
+  // {
+  //   id: 'ending_baron',
+  //   title: 'TITLE',
+  //   points: 100,
+  //   priority: ENDING_PRIORITY.FINALE,
+  //   condition: { flags_required: ['epilogue_noble_runaway_ally', 'epilogue_noble_succession_won', 'epilogue_merchant_partner'] },
+  //   text: 'TEXT',
+  // },
+  // {
+  //   id: 'ending_noble_house',
+  //   title: 'TITLE',
+  //   points: 80,
+  //   priority: ENDING_PRIORITY.TRIO,
+  //   condition: { flags_required: ['epilogue_noble_runaway_ally', 'epilogue_noble_succession_won', 'epilogue_noble_house_restored'] },
+  //   text: 'TEXT',
+  // },
+  // {
+  //   id: 'ending_noble_backer',
+  //   title: 'TITLE',
+  //   points: 70,
+  //   priority: ENDING_PRIORITY.CROSSOVER,
+  //   condition: { flags_required: ['epilogue_noble_runaway_ally', 'epilogue_merchant_partner'] },
+  //   text: 'TEXT',
+  // },
+  // {
+  //   id: 'ending_noble_alliance',
+  //   title: 'TITLE',
+  //   points: 60,
+  //   priority: ENDING_PRIORITY.PAIR,
+  //   condition: { flags_required: ['epilogue_noble_runaway_ally', 'epilogue_noble_succession_won'] },
+  //   text: 'TEXT',
+  // },
 ];
 
 export const FAILURE_EPILOGUES = [

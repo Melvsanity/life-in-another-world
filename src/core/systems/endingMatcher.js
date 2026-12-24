@@ -19,13 +19,14 @@ export function matchesCondition(c, s, reason = null) {
   if (c.max_soul_essence != null && s.soul_essence > c.max_soul_essence) return false;
   return true;
 }
-// Most specific wins; ties go to the first authored.
+// Highest `priority` wins (default 0), then the most specific condition; ties go to the first authored.
 export function findBestMatch(pool, state, reason = null) {
-  let best = null, bestSpec = -1;
+  let best = null, bestPrio = -Infinity, bestSpec = -1;
   for (const e of pool ?? []) {
     if (!matchesCondition(e.condition, state, reason)) continue;
+    const prio = e.priority ?? 0;
     const sp = specificity(e.condition);
-    if (sp > bestSpec) { best = e; bestSpec = sp; }
+    if (prio > bestPrio || (prio === bestPrio && sp > bestSpec)) { best = e; bestPrio = prio; bestSpec = sp; }
   }
   return best;
 }

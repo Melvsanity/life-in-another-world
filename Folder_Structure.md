@@ -76,10 +76,12 @@ life-in-another-world/
     ├── content/                       (being restructured: this listing is the state BEFORE the restructure)
     │   ├── index.js                   CHANGED: exports STORY only
     │   ├── story_builder.js           CHANGED: no arcs / CG manifest; chained tales stamped with stampChains
-    │   ├── endings.js                 ENDINGS, EPILOGUES, FAILURE_ENDINGS
     │   ├── fallback_content.js
     │   └── story/
-    │       ├── main_story.js          INTROS + CHECKPOINTS + ENDPOINT (the 100-page spine)
+    │       ├── main_checkpoints.js
+    │       ├── main_epilogue.js
+    │       ├── main_intro.js
+    │       ├── sub_epilogue.js
     │       ├── world.js               PHASES (fractions of the run) + LOCATIONS (flags, districts)
     │       ├── define.js              defineEvents(defaults, events)
     │       ├── random_events/         (file names as in your listing: verify against the real barrel)
@@ -165,6 +167,7 @@ life-in-another-world/
             │   ├── LevelUpModal.jsx
             │   ├── EndingModal.jsx
             │   ├── GameOverModal.jsx
+            │   ├── RunResultsModal.jsx + .css
             │   ├── RunStartModal.jsx
             │   └── RunEndStats.jsx
             ├── TopHUD.jsx             + TopHUD.css

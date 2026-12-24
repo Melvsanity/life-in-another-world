@@ -4,7 +4,6 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './ui/style/fonts.css';
 import './ui/style/tokens.css';
-import './ui/style/tokens.css';
 import './ui/style/theme.css';
 import App from './App';
 import '@tabler/icons-webfont/dist/tabler-icons.min.css';
